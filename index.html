@@ -208,7 +208,7 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
   <div class="divider-small"></div>
   
   <div id="drop-zone">
-    <p>Drag or upload your own 3D scan / design here.<br>The 3D file format is GLB (.glb).</p>
+    <p>Drag or upload your own 3D scan / design here.<br>The 3D file formats are GLB (.glb) and STL (.stl).</p>
   </div>
   <p id="load-error" data-dyn></p>
   <input type="file" id="file-input" accept=".glb,.GLB,model/gltf-binary,application/octet-stream,*/*" />
@@ -346,6 +346,7 @@ import { VRButton }            from 'three/addons/webxr/VRButton.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
 // Beschleunigte Raycasts (BVH): Ohne BVH prüft jeder Strahl ALLE Dreiecke
 // eines Meshes - bei großen Scans (Hunderttausende Dreiecke) sind das
@@ -541,7 +542,7 @@ const STATIC_DE = {
   'Compare several images using transparency:': 'Mehrere Bilder mit Hilfe von Transparenz vergleichen:',
   'Image comparison': 'Bildvergleich',
   'Drag or upload your own 3D scan / design here.': 'Ziehe deinen eigenen 3D-Scan / Entwurf hierher oder lade ihn hoch.',
-  'The 3D file format is GLB (.glb).': 'Das 3D-Dateiformat ist GLB (.glb).',
+  'The 3D file formats are GLB (.glb) and STL (.stl).': 'Die 3D-Dateiformate sind GLB (.glb) und STL (.stl).',
   // Hinweise (Desktop)
   'Move': 'Bewegen', 'Walk / Fly': 'Gehen / Fliegen', 'Up / Down (Fly)': 'Hoch / Runter (Fliegen)',
   'Faster / Slower': 'Schneller / Langsamer', 'Shift image up / down': 'Bild nach oben / unten verschieben',
@@ -1621,6 +1622,31 @@ function loadGLBFromURL(url, displayName) {
 }
 
 // ── GLB aus File laden ───────────────────────────────────────────
+// ── STL-Import ───────────────────────────────────────────────────
+// STL enthält nur Dreiecke (keine Materialien, Lichter, Animationen).
+// - Ausrichtung: STL ist meist Z-oben (CAD, Blender-Export) -> um -90° um X
+//   drehen, damit es zu three.js (Y-oben) passt. Für Y-oben-Dateien STL_Z_UP = false.
+// - Einheit: STL hat keine. Ist das Modell größer als STL_MM_THRESHOLD (1000),
+//   wird es als Millimeter gedeutet und mit 0.001 auf Meter skaliert.
+// - Wie bei GLB ist der Modell-Nullpunkt (0,0) der Startpunkt.
+const STL_Z_UP = true;
+const STL_MM_THRESHOLD = 1000;
+function buildStlModel(arrayBuffer) {
+  const geometry = new STLLoader().parse(arrayBuffer);
+  const material = new THREE.MeshStandardMaterial({
+    color: geometry.hasColors ? 0xffffff : 0xcccccc,
+    vertexColors: !!geometry.hasColors,
+    roughness: 0.85, metalness: 0, side: THREE.DoubleSide
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  if (STL_Z_UP) mesh.rotation.x = -Math.PI / 2;
+  const group = new THREE.Group();
+  group.add(mesh);
+  group.updateMatrixWorld(true);
+  const size = new THREE.Box3().setFromObject(group).getSize(new THREE.Vector3());
+  if (Math.max(size.x, size.y, size.z) > STL_MM_THRESHOLD) group.scale.setScalar(0.001);
+  return group;
+}
 function loadGLBFromFile(file) {
   document.getElementById('load-error').style.display = 'none';
   uploadScreen.classList.add('hidden');
@@ -1635,6 +1661,14 @@ function loadGLBFromFile(file) {
   reader.onprogress=e=>{ if(e.lengthComputable){ const p=(e.loaded/e.total)*50; progressBar.style.width=p.toFixed(0)+'%'; } };
   reader.onload=e=>{
     statusText.textContent=t('load.processing'); progressBar.style.width='60%';
+    if (/\.stl$/i.test(file.name)) {
+      try {
+        const group = buildStlModel(e.target.result);
+        progressBar.style.width='100%';
+        setupModel({ scene: group, animations: [] }, file.name);
+      } catch (err) { showLoadError(file.name, err); }
+      return;
+    }
     gltfLoader.parse(e.target.result,'',
       gltf => { progressBar.style.width='100%'; setupModel(gltf,file.name); },
       err  => showLoadError(file.name, err)

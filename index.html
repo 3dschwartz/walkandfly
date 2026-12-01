@@ -101,6 +101,10 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
 #coll-btn.off{color:#888888}
 .set-btn{padding:4px 12px;background:transparent;border:1px solid #bbbbbb;color:#000000;letter-spacing:0.1em;cursor:pointer;text-align:center}
 .set-btn.off{color:#888888}
+.set-btn:disabled,input[type=range]:disabled{opacity:0.4;cursor:default}
+#sun-btn{position:fixed;left:16px;top:62px;z-index:30;display:none;padding:8px 14px;border-radius:18px;font-family:inherit;font-size:13px;letter-spacing:0.05em;text-transform:uppercase;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff;cursor:pointer}
+#sun-btn.active{border-color:#ffffff;box-shadow:0 0 0 1px #ffffff inset}
+#sun-bar{left:16px;top:106px;width:150px;height:56px}
 /* Level-Taste (Touch): über dem horizontalen Balken */
 #shift-up-btn,#shift-down-btn{position:fixed;left:16px;z-index:20;display:none;width:88px;height:36px;border-radius:18px;border:2px solid rgba(80,140,255,0.5);background:rgba(80,140,255,0.08);color:rgba(80,140,255,0.9);letter-spacing:0.1em;text-transform:uppercase}
 #shift-down-btn{bottom:196px}
@@ -268,6 +272,14 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
     <input type="range" id="light-slider" min="-2" max="2" step="0.05" value="0" />
     <span id="light-value" data-dyn>1.00x</span>
 
+    <label for="sun-toggle">Sun</label>
+    <button type="button" id="sun-toggle" class="set-btn off" data-dyn disabled>Off</button>
+    <span></span>
+
+    <label for="sun-slider">Sun angle</label>
+    <input type="range" id="sun-slider" min="0" max="359" step="1" value="0" disabled />
+    <span id="sun-value" data-dyn>0&deg;</span>
+
     <label for="ui-toggle" class="desktop-only">Controls</label>
     <button type="button" id="ui-toggle" class="set-btn desktop-only" data-dyn>Keyboard</button>
     <span class="desktop-only"></span>
@@ -307,6 +319,11 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
 <div id="bar-speed" class="touch-bar" style="display:none">
   <div id="bar-speed-knob" class="bar-knob"></div>
   <div id="speed-bar-label" class="bar-label" data-dyn>speed 1.0x</div>
+</div>
+<button id="sun-btn" data-dyn>Sun Off</button>
+<div id="sun-bar" class="touch-bar" style="display:none">
+  <div id="sun-bar-knob" class="bar-knob"></div>
+  <div id="sun-bar-label" class="bar-label" data-dyn>sun 0&deg;</div>
 </div>
 <div id="flight-updown">
   <button id="fly-up-btn">&#9650;</button>
@@ -521,6 +538,13 @@ const flyUpBtn      = document.getElementById('fly-up-btn');
 const flyDownBtn    = document.getElementById('fly-down-btn');
 const infoEl        = document.getElementById('info');
 const uiToggle      = document.getElementById('ui-toggle');
+const sunToggle     = document.getElementById('sun-toggle');
+const sunSlider     = document.getElementById('sun-slider');
+const sunValue      = document.getElementById('sun-value');
+const sunBtn        = document.getElementById('sun-btn');
+const sunBar        = document.getElementById('sun-bar');
+const sunBarKnob    = document.getElementById('sun-bar-knob');
+const sunBarLabel   = document.getElementById('sun-bar-label');
 const desktopHint   = document.getElementById('desktop-hint');
 const touchHint     = document.getElementById('touch-hint');
 const roomGrid      = document.getElementById('room-grid');
@@ -554,7 +578,7 @@ const STATIC_DE = {
   'Camera angle (1-50 mm)': 'Kamerawinkel (1-50 mm)', 'Arrows': 'Pfeile', 'Up / Down (Fly mode)': 'Hoch / Runter (Flugmodus)',
   'Walk / Collision': 'Gehen / Kollision', 'Buttons above the circle': 'Buttons über dem Kreis',
   'Above Level': 'Über Level', 'Shift image up / down (hold)': 'Bild nach oben / unten verschieben (halten)',
-  'Top': 'Oben', 'Drag / touch screen': 'Ziehen / Touchscreen', 'Double tap / click': 'Doppeltippen / Doppelklick', 'move': 'bewegen', 'Controls': 'Steuerung',
+  'Top': 'Oben', 'Drag / touch screen': 'Ziehen / Touchscreen', 'Double tap / click': 'Doppeltippen / Doppelklick', 'move': 'bewegen', 'Controls': 'Steuerung', 'Sun': 'Sonne', 'Sun angle': 'Sonnenwinkel',
   // Einstellungen
   'Brightness': 'Helligkeit', 'IBL Strength': 'IBL-Stärke', 'Eye Height': 'Augenhöhe', 'Focal Length': 'Brennweite',
   'Light Strength': 'Lichtstärke', 'Collision': 'Kollision', 'Background': 'Hintergrund',
@@ -568,6 +592,7 @@ const ROOM_DE = {
 const I18N = {
   en: {
     'mode.walk': 'Walk Mode', 'mode.fly': 'Fly Mode', 'on': 'On', 'off': 'Off', 'ui.keyboard': 'Keyboard', 'ui.screen': 'On-screen',
+    'sun.on': 'Sun On', 'sun.off': 'Sun Off', 'sun.label': x => 'sun ' + x + '°', 'sun.na': 'STL only',
     'coll.on': 'Collision On', 'coll.off': 'Collision Off', 'toast.coll.on': 'Collision on', 'toast.coll.off': 'Collision off',
     'speed.label': x => 'speed ' + x + 'x', 'speed.toast': x => 'Speed ' + x + 'x',
     'angle.label': x => 'angle ' + x + ' mm', 'shift.label': x => 'shift ' + x, 'shift.toast': x => 'Shift Y ' + x,
@@ -583,6 +608,7 @@ const I18N = {
   },
   de: {
     'mode.walk': 'Geh-Modus', 'mode.fly': 'Flug-Modus', 'on': 'An', 'off': 'Aus', 'ui.keyboard': 'Tastatur', 'ui.screen': 'Bildschirm',
+    'sun.on': 'Sonne An', 'sun.off': 'Sonne Aus', 'sun.label': x => 'Sonne ' + x + '°', 'sun.na': 'nur STL',
     'coll.on': 'Kollision An', 'coll.off': 'Kollision Aus', 'toast.coll.on': 'Kollision an', 'toast.coll.off': 'Kollision aus',
     'speed.label': x => 'Tempo ' + x + 'x', 'speed.toast': x => 'Tempo ' + x + 'x',
     'angle.label': x => 'Winkel ' + x + ' mm', 'shift.label': x => 'Shift ' + x, 'shift.toast': x => 'Shift Y ' + x,
@@ -632,6 +658,7 @@ function applyLanguage() {
   shiftUpBtn.title = t('title.skyUp');
   shiftDownBtn.title = t('title.skyDown');
   applyUiMode();
+  updateSunUI();
   buildRoomCards();
   setFlightMode(flightMode);
   setCollisionEnabled(collisionEnabled);
@@ -790,6 +817,72 @@ dirLight.shadow.camera.near = 0.1; dirLight.shadow.camera.far = 20;
 dirLight.shadow.camera.left = dirLight.shadow.camera.bottom = -8;
 dirLight.shadow.camera.right = dirLight.shadow.camera.top = 8;
 scene.add(dirLight);
+
+// ── Sonnenlicht für STL-Dateien ──────────────────────────────────
+// STL hat keine Lichter. Die Sonne ist ein Richtungslicht mit fester Höhe
+// von 45° über dem Horizont und Schatten. Einstellbar ist nur der Winkel
+// um die senkrechte Achse (in Blender: Z), um den Lichteinfall am Gebäude
+// auszurichten. 0° = Licht kommt aus der Blender-+X-Richtung, die Drehung
+// zählt wie in Blender (gegen den Uhrzeigersinn von oben). Nur bei STL
+// verfügbar, standardmäßig aus.
+const SUN_ELEVATION_DEG = 45;
+const sunLight = new THREE.DirectionalLight(0xfff4e0, 2.4);
+sunLight.visible = false;
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(isTouch ? 2048 : 4096, isTouch ? 2048 : 4096);
+sunLight.shadow.bias = -0.0005;
+sunLight.shadow.normalBias = 0.03;
+scene.add(sunLight);
+scene.add(sunLight.target);
+let sunAvailable = false;   // nur wenn eine STL-Datei geladen ist
+let sunEnabled = false;
+let sunAzimuth = 0;         // Grad
+function updateSunTransform() {
+  if (!currentModel) return;
+  currentModel.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(currentModel);
+  const center = box.getCenter(new THREE.Vector3());
+  const diag = Math.max(1, box.getSize(new THREE.Vector3()).length());
+  const el = SUN_ELEVATION_DEG * Math.PI / 180, az = sunAzimuth * Math.PI / 180;
+  const dir = new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), -Math.cos(el) * Math.sin(az));
+  sunLight.position.copy(center).addScaledVector(dir, diag * 0.6);
+  sunLight.target.position.copy(center);
+  const r = diag * 0.6, cam = sunLight.shadow.camera;
+  cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r;
+  cam.near = 0.1; cam.far = diag * 1.3;
+  cam.updateProjectionMatrix();
+  sunLight.target.updateMatrixWorld(true);
+  sunLight.updateMatrixWorld(true);
+}
+function applySun() {
+  const on = sunAvailable && sunEnabled;
+  sunLight.visible = on;
+  // Standard-Rückfalllicht aus, solange die Sonne an ist
+  dirLight.visible = on ? false : (modelLights.length === 0 && FALLBACK_LIGHTS);
+  if (on) updateSunTransform();
+  renderer.shadowMap.needsUpdate = true;   // Schatten neu berechnen (bei statischer Szene sonst nur einmal)
+}
+function updateSunUI() {
+  const on = sunAvailable && sunEnabled;
+  sunToggle.disabled = !sunAvailable;
+  sunSlider.disabled = !on;
+  sunToggle.textContent = on ? t('on') : t('off');
+  sunToggle.classList.toggle('off', !on);
+  sunSlider.value = sunAzimuth;
+  sunValue.textContent = sunAvailable ? sunAzimuth + '°' : t('sun.na');
+  const showTop = uiMode && touchActive && sunAvailable;      // Bildschirm-Layer, oben links
+  sunBtn.style.display = showTop ? 'block' : 'none';
+  sunBtn.textContent = sunEnabled ? t('sun.on') : t('sun.off');
+  sunBtn.classList.toggle('active', sunEnabled);
+  const barOn = showTop && sunEnabled;
+  sunBar.style.display = barOn ? 'block' : 'none';
+  if (barOn) { sunBarLabel.textContent = t('sun.label', sunAzimuth); placeBarKnob(sunBar, sunBarKnob, sunAzimuth / 359); }
+}
+function setSunEnabled(on) { sunEnabled = on; applySun(); updateSunUI(); }
+function setSunAzimuth(deg) { sunAzimuth = Math.max(0, Math.min(359, Math.round(deg))); if (sunAvailable && sunEnabled) updateSunTransform(); renderer.shadowMap.needsUpdate = true; updateSunUI(); }
+sunToggle.addEventListener('click', () => setSunEnabled(!sunEnabled));
+sunBtn.addEventListener('click', () => setSunEnabled(!sunEnabled));
+sunSlider.addEventListener('input', () => setSunAzimuth(parseFloat(sunSlider.value)));
 
 // ── Lichter aus der GLB-Datei ────────────────────────────────────
 // GLTFLoader legt Lichter aus der Datei (KHR_lights_punctual: Punkt-,
@@ -1117,6 +1210,7 @@ bSlider.addEventListener('input', () => {
   renderer.toneMappingExposure = v * 0.5;
   ambientLight.intensity = v * 0.5;
   dirLight.intensity = v * 0.4;
+  sunLight.intensity = v * 0.8;
 });
 iblStrength.addEventListener('input', () => {
   const v = parseFloat(iblStrength.value);
@@ -1167,6 +1261,7 @@ function showOverlay() {
     pauseBtn.style.display='none';
     touchActive=false;
   }
+  updateSunUI();
 }
 function hideOverlay() {
   overlayEl.classList.add('hidden');
@@ -1189,6 +1284,7 @@ function hideOverlay() {
     pauseBtn.style.display='block';
     touchActive=true;
   }
+  updateSunUI();
 }
 
 startBtn.addEventListener('click', () => { if (uiMode) hideOverlay(); else enterDesktop(); });
@@ -1342,6 +1438,9 @@ function syncSpeedBar() {
   placeBarKnob(barSpeed, barSpeedKnob, Math.log(speedMultiplier / SPEED_MIN) / Math.log(SPEED_MAX / SPEED_MIN));
 }
 
+// Sonnenwinkel (oben links, nur bei STL mit eingeschalteter Sonne)
+barSlider(sunBar, f => setSunAzimuth(f * 359));
+
 // Kamerawinkel = Brennweite (links, dauerhaft sichtbar): FOCAL_MIN ... FOCAL_MAX mm
 barSlider(barH, f => { setFocalLength(Math.round(FOCAL_MIN + f * (FOCAL_MAX - FOCAL_MIN))); syncFocalBar(); });
 function syncFocalBar() {
@@ -1453,7 +1552,7 @@ function applyLook(dx, dy) {
 }
 {
   const look = { id:null, x:0, y:0 };
-  const isControl = el => el.closest && el.closest('#bar-h,#bar-speed,#joy,#flight-updown,#level-btn,#shift-up-btn,#shift-down-btn,#coll-btn,#shot-btn,#flight-btn,#pause-btn,#overlay,#upload-screen,#loader');
+  const isControl = el => el.closest && el.closest('#bar-h,#bar-speed,#sun-btn,#sun-bar,#joy,#flight-updown,#level-btn,#shift-up-btn,#shift-down-btn,#coll-btn,#shot-btn,#flight-btn,#pause-btn,#overlay,#upload-screen,#loader');
   const taps = {};
   let lastTap = { t: 0, x: 0, y: 0 };
   document.addEventListener('pointerdown', e => {
@@ -1566,6 +1665,7 @@ function loadRoomByIndex(index) {
   renderer.toneMappingExposure = config.brightness * 0.5;
   ambientLight.intensity = config.brightness * 0.5;
   dirLight.intensity = config.brightness * 0.4;
+  sunLight.intensity = config.brightness * 0.8;
   
   iblStrength.value = config.ibl;
   iblStrVal.textContent = config.ibl.toFixed(1);
@@ -1665,7 +1765,7 @@ function loadGLBFromFile(file) {
       try {
         const group = buildStlModel(e.target.result);
         progressBar.style.width='100%';
-        setupModel({ scene: group, animations: [] }, file.name);
+        setupModel({ scene: group, animations: [], isStl: true }, file.name);
       } catch (err) { showLoadError(file.name, err); }
       return;
     }
@@ -1704,6 +1804,10 @@ function setupModel(gltf, filename, displayName) {
   scene.add(model);
   buildBVHProgressively(collisionMeshes);
   collectModelLights(model);
+  sunAvailable = !!gltf.isStl;   // Sonne nur bei STL einschaltbar, standardmäßig aus
+  sunEnabled = false;
+  applySun();
+  updateSunUI();
 
   // ── Animationen ─────────────────────────────────────────────────
   // GLB kann eingebettete Animationen enthalten (Objekt-/Skelett-

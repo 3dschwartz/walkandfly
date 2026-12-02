@@ -212,7 +212,7 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
   <div class="divider-small"></div>
   
   <div id="drop-zone">
-    <p>Drag or upload your own 3D scan / design here.<br>The 3D file formats are GLB (.glb) and STL (.stl).</p>
+    <p>Drag or upload your own 3D scan / design here.<br>The 3D file formats are GLB (.glb), STL (.stl) and IFC (.ifc).</p>
   </div>
   <p id="load-error" data-dyn></p>
   <input type="file" id="file-input" accept=".glb,.GLB,model/gltf-binary,application/octet-stream,*/*" />
@@ -349,7 +349,8 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
   "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.167.1/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.167.1/examples/jsm/",
-    "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js"
+    "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js",
+    "web-ifc": "https://cdn.jsdelivr.net/npm/web-ifc@0.0.81/web-ifc-api.js"
   }
 }
 </script>
@@ -566,7 +567,7 @@ const STATIC_DE = {
   'Compare several images using transparency:': 'Mehrere Bilder mit Hilfe von Transparenz vergleichen:',
   'Image comparison': 'Bildvergleich',
   'Drag or upload your own 3D scan / design here.': 'Ziehe deinen eigenen 3D-Scan / Entwurf hierher oder lade ihn hoch.',
-  'The 3D file formats are GLB (.glb) and STL (.stl).': 'Die 3D-Dateiformate sind GLB (.glb) und STL (.stl).',
+  'The 3D file formats are GLB (.glb), STL (.stl) and IFC (.ifc).': 'Die 3D-Dateiformate sind GLB (.glb), STL (.stl) und IFC (.ifc).',
   // Hinweise (Desktop)
   'Move': 'Bewegen', 'Walk / Fly': 'Gehen / Fliegen', 'Up / Down (Fly)': 'Hoch / Runter (Fliegen)',
   'Faster / Slower': 'Schneller / Langsamer', 'Shift image up / down': 'Bild nach oben / unten verschieben',
@@ -592,7 +593,7 @@ const ROOM_DE = {
 const I18N = {
   en: {
     'mode.walk': 'Walk Mode', 'mode.fly': 'Fly Mode', 'on': 'On', 'off': 'Off', 'ui.keyboard': 'Keyboard', 'ui.screen': 'On-screen',
-    'sun.on': 'Sun On', 'sun.off': 'Sun Off', 'sun.label': x => 'sun ' + x + '°', 'sun.na': 'STL only',
+    'sun.on': 'Sun On', 'sun.off': 'Sun Off', 'sun.label': x => 'sun ' + x + '°', 'sun.na': 'STL / IFC only',
     'coll.on': 'Collision On', 'coll.off': 'Collision Off', 'toast.coll.on': 'Collision on', 'toast.coll.off': 'Collision off',
     'speed.label': x => 'speed ' + x + 'x', 'speed.toast': x => 'Speed ' + x + 'x',
     'angle.label': x => 'angle ' + x + ' mm', 'shift.label': x => 'shift ' + x, 'shift.toast': x => 'Shift Y ' + x,
@@ -608,7 +609,7 @@ const I18N = {
   },
   de: {
     'mode.walk': 'Geh-Modus', 'mode.fly': 'Flug-Modus', 'on': 'An', 'off': 'Aus', 'ui.keyboard': 'Tastatur', 'ui.screen': 'Bildschirm',
-    'sun.on': 'Sonne An', 'sun.off': 'Sonne Aus', 'sun.label': x => 'Sonne ' + x + '°', 'sun.na': 'nur STL',
+    'sun.on': 'Sonne An', 'sun.off': 'Sonne Aus', 'sun.label': x => 'Sonne ' + x + '°', 'sun.na': 'nur STL / IFC',
     'coll.on': 'Kollision An', 'coll.off': 'Kollision Aus', 'toast.coll.on': 'Kollision an', 'toast.coll.off': 'Kollision aus',
     'speed.label': x => 'Tempo ' + x + 'x', 'speed.toast': x => 'Tempo ' + x + 'x',
     'angle.label': x => 'Winkel ' + x + ' mm', 'shift.label': x => 'Shift ' + x, 'shift.toast': x => 'Shift Y ' + x,
@@ -1722,6 +1723,77 @@ function loadGLBFromURL(url, displayName) {
 }
 
 // ── GLB aus File laden ───────────────────────────────────────────
+// ── IFC-Import (web-ifc) ─────────────────────────────────────────
+// IFC (BIM) wird per WebAssembly in Dreiecke umgerechnet. web-ifc liefert
+// die Geometrie bereits in Metern und Y-oben, der IFC-Projektnullpunkt (0,0)
+// ist wie bei GLB/STL der Startpunkt. Bauteile mit gleicher Farbe werden zu
+// einem Mesh zusammengefasst (schnell + gut für die Kollision). Öffnungen
+// und Räume (IfcOpeningElement/IfcSpace) werden nicht gezeichnet.
+// Die Bibliothek wird erst beim Laden einer IFC-Datei nachgeladen.
+const IFC_WASM_PATH = 'https://cdn.jsdelivr.net/npm/web-ifc@0.0.81/';
+const IFC_DEFAULT_GRAY = 0.8;
+async function buildIfcModel(arrayBuffer, WebIFC) {
+  const api = new WebIFC.IfcAPI();
+  api.SetWasmPath(IFC_WASM_PATH, true);
+  await api.Init(undefined, true);               // Einzel-Thread: braucht kein Cross-Origin-Isolation
+  let modelID;
+  try { modelID = api.OpenModel(new Uint8Array(arrayBuffer)); }
+  catch (e) { throw new Error('not a valid IFC file (' + (e && e.message ? e.message : e) + ')'); }
+  if (modelID === undefined || modelID < 0) throw new Error('not a valid IFC file');
+  const buckets = new Map();
+  const skip = new Set([WebIFC.IFCOPENINGELEMENT, WebIFC.IFCSPACE]);   // Öffnungen/Räume nicht als Körper zeichnen
+  const m4 = new THREE.Matrix4(), nm = new THREE.Matrix3();
+  api.StreamAllMeshes(modelID, flat => {
+    if (skip.has(api.GetLineType(modelID, flat.expressID))) return;
+    const geoms = flat.geometries;
+    for (let i = 0; i < geoms.size(); i++) {
+      const pg = geoms.get(i);
+      if (pg.geomType !== undefined && pg.geomType !== 0) continue;          // nur Dreiecksflächen
+      const g = api.GetGeometry(modelID, pg.geometryExpressID);
+      const verts = api.GetVertexArray(g.GetVertexData(), g.GetVertexDataSize());   // x y z nx ny nz je Vertex
+      const inds  = api.GetIndexArray(g.GetIndexData(), g.GetIndexDataSize());
+      const c = pg.color, hasColor = pg.hasColor !== false;
+      const r = hasColor ? c.x : IFC_DEFAULT_GRAY, gr = hasColor ? c.y : IFC_DEFAULT_GRAY, b = hasColor ? c.z : IFC_DEFAULT_GRAY, a = hasColor ? c.w : 1;
+      const key = [r, gr, b, a].map(v => v.toFixed(3)).join(',');
+      let bk = buckets.get(key);
+      if (!bk) { bk = { color: [r, gr, b], alpha: a, pos: [], nor: [], idx: [], count: 0 }; buckets.set(key, bk); }
+      m4.fromArray(pg.flatTransformation); nm.getNormalMatrix(m4);
+      const nv = verts.length / 6, e = m4.elements, ne = nm.elements;
+      const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3);
+      for (let k = 0; k < nv; k++) {
+        const x = verts[k*6], y = verts[k*6+1], z = verts[k*6+2], nx = verts[k*6+3], ny = verts[k*6+4], nz = verts[k*6+5];
+        P[k*3]   = e[0]*x + e[4]*y + e[8]*z  + e[12];
+        P[k*3+1] = e[1]*x + e[5]*y + e[9]*z  + e[13];
+        P[k*3+2] = e[2]*x + e[6]*y + e[10]*z + e[14];
+        let tx = ne[0]*nx + ne[3]*ny + ne[6]*nz, ty = ne[1]*nx + ne[4]*ny + ne[7]*nz, tz = ne[2]*nx + ne[5]*ny + ne[8]*nz;
+        const l = Math.hypot(tx, ty, tz) || 1;
+        N[k*3] = tx/l; N[k*3+1] = ty/l; N[k*3+2] = tz/l;
+      }
+      const I = new Uint32Array(inds.length);
+      for (let k = 0; k < inds.length; k++) I[k] = inds[k] + bk.count;
+      bk.pos.push(P); bk.nor.push(N); bk.idx.push(I); bk.count += nv;
+    }
+  });
+  api.CloseModel(modelID);
+  const holder = new THREE.Group();
+  const cat = (chunks, Type) => { const len = chunks.reduce((s, c) => s + c.length, 0), out = new Type(len); let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; } return out; };
+  for (const bk of buckets.values()) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(cat(bk.pos, Float32Array), 3));
+    geometry.setAttribute('normal',   new THREE.BufferAttribute(cat(bk.nor, Float32Array), 3));
+    geometry.setIndex(new THREE.BufferAttribute(cat(bk.idx, Uint32Array), 1));
+    const material = new THREE.MeshStandardMaterial({
+      color: new THREE.Color().setRGB(bk.color[0], bk.color[1], bk.color[2], THREE.SRGBColorSpace),
+      roughness: 0.8, metalness: 0, side: THREE.DoubleSide,
+      transparent: bk.alpha < 0.99, opacity: bk.alpha, depthWrite: bk.alpha >= 0.99
+    });
+    holder.add(new THREE.Mesh(geometry, material));
+  }
+  if (!holder.children.length) throw new Error('IFC: no geometry found');
+  const group = new THREE.Group(); group.add(holder); group.updateMatrixWorld(true);
+  return group;
+}
+
 // ── STL-Import ───────────────────────────────────────────────────
 // STL enthält nur Dreiecke (keine Materialien, Lichter, Animationen).
 // - Ausrichtung: STL ist meist Z-oben (CAD, Blender-Export) -> um -90° um X
@@ -1761,6 +1833,18 @@ function loadGLBFromFile(file) {
   reader.onprogress=e=>{ if(e.lengthComputable){ const p=(e.loaded/e.total)*50; progressBar.style.width=p.toFixed(0)+'%'; } };
   reader.onload=e=>{
     statusText.textContent=t('load.processing'); progressBar.style.width='60%';
+    if (/\.ifc$/i.test(file.name)) {
+      (async () => {
+        try {
+          await new Promise(r => setTimeout(r, 50));            // erst "Processing ..." anzeigen lassen
+          const WebIFC = await import('web-ifc');
+          const group = await buildIfcModel(e.target.result, WebIFC);
+          progressBar.style.width='100%';
+          setupModel({ scene: group, animations: [], isIfc: true }, file.name);
+        } catch (err) { showLoadError(file.name, err); }
+      })();
+      return;
+    }
     if (/\.stl$/i.test(file.name)) {
       try {
         const group = buildStlModel(e.target.result);
@@ -1804,7 +1888,7 @@ function setupModel(gltf, filename, displayName) {
   scene.add(model);
   buildBVHProgressively(collisionMeshes);
   collectModelLights(model);
-  sunAvailable = !!gltf.isStl;   // Sonne nur bei STL einschaltbar, standardmäßig aus
+  sunAvailable = !!(gltf.isStl || gltf.isIfc);   // Sonne nur bei STL/IFC (Dateien ohne Lichter) einschaltbar, standardmäßig aus
   sunEnabled = false;
   applySun();
   updateSunUI();

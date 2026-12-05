@@ -1695,6 +1695,7 @@ function loadRoomByIndex(index) {
   setSpeedMultiplier(config.speed || 1.0);
   setLightMultiplier(config.light || 1.0);
   
+  pendingStartView = config.startView || null;
   loadGLBFromURL(config.file, roomName(config));
 }
 
@@ -1889,6 +1890,7 @@ function buildStlModel(arrayBuffer) {
   return group;
 }
 function loadGLBFromFile(file) {
+  pendingStartView = null;
   document.getElementById('load-error').style.display = 'none';
   uploadScreen.classList.add('hidden');
   loaderEl.classList.remove('hidden');
@@ -1942,6 +1944,67 @@ function loadGLBFromFile(file) {
 }
 
 // ── Modell einrichten ────────────────────────────────────────────
+// ── Startkamera ──────────────────────────────────────────────────
+// Enthält die GLB/FBX-Datei eine Kamera, werden Position, Blickrichtung und
+// Brennweite übernommen. Ohne Kamera (immer bei STL/IFC) startet die Kamera
+// außerhalb des Modells, von oben (Blick auf die Mitte), mit 28 mm. In beiden
+// Fällen im Flugmodus, damit die Position nicht auf den Boden einrastet.
+// Pro Projekt kann in ROOMS  startView: 'origin'  den alten Start am Nullpunkt wählen.
+// Nicht übernommen werden seitliche Neigung (Roll) und Kamera-Bildverschiebung.
+const START_FOCAL_MM = 28;
+const START_ELEVATION_DEG = 35;     // Blick von oben schräg auf das Modell
+const START_AZIMUTH_DEG = 45;       // Ansicht von einer Ecke
+let pendingStartView = null;
+function findFileCamera(model) {
+  let cam = null;
+  model.traverse(o => { if (!cam && o.isPerspectiveCamera) cam = o; });
+  return cam;
+}
+function setCameraPose(pos, forward) {
+  const f = forward.clone().normalize();
+  const yaw = Math.atan2(-f.x, -f.z), pitch = Math.asin(Math.max(-1, Math.min(1, f.y)));
+  controls.getObject().position.copy(pos);
+  camera.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));   // ohne Roll
+}
+function applyStartCamera(model, box, gltf) {
+  setFlightMode(true);
+  lensShift = 0; applyLensShift();
+  model.updateMatrixWorld(true);
+  const center = box.getCenter(new THREE.Vector3());
+  const fileCam = findFileCamera(model);
+  if (fileCam) {
+    fileCam.updateWorldMatrix(true, false);
+    const pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+    fileCam.matrixWorld.decompose(pos, q, sc);
+    let fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q);               // glTF/three: Blick entlang -Z
+    if (gltf.isFbx) {                                                        // FBX: Kamera blickt meist entlang +X
+      const alt = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
+      const toCenter = center.clone().sub(pos).normalize();
+      if (alt.dot(toCenter) > fwd.dot(toCenter)) fwd = alt;                  // die Achse, die zum Modell zeigt
+    }
+    setCameraPose(pos, fwd);
+    // Brennweite aus dem Sichtfeld (Sensor 36 mm entlang der längeren Bildseite, wie in Blender)
+    const asp = fileCam.aspect > 0 ? fileCam.aspect : camera.aspect;
+    const half = Math.tan(THREE.MathUtils.degToRad(fileCam.fov) / 2);
+    // GLB: yfov (vertikal). FBX: FieldOfView ist die horizontale Öffnung.
+    const tanH = gltf.isFbx ? half : half * asp;
+    const tanV = gltf.isFbx ? half / asp : half;
+    setFocalLength(Math.round(18 / (asp >= 1 ? tanH : tanV)));
+    return;
+  }
+  // Keine Kamera in der Datei: von außen und oben auf das Modell
+  setFocalLength(START_FOCAL_MM);
+  const R = Math.max(0.5, box.getSize(new THREE.Vector3()).length() / 2);
+  const vfov = THREE.MathUtils.degToRad(camera.fov);
+  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  const dist = R / Math.sin(Math.min(vfov, hfov) / 2) * 1.1;
+  const el = THREE.MathUtils.degToRad(START_ELEVATION_DEG), az = THREE.MathUtils.degToRad(START_AZIMUTH_DEG);
+  const dir = new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+  const pos = center.clone().addScaledVector(dir, dist);
+  setCameraPose(pos, center.clone().sub(pos));
+  if (dist * 1.5 > camera.far) { camera.far = dist * 3; camera.updateProjectionMatrix(); }   // sehr große Modelle nicht abschneiden
+}
+
 let bvhToken = 0;
 function buildBVHProgressively(meshes) {
   const token = ++bvhToken;               // neues Modell -> alter Aufbau bricht ab
@@ -2040,6 +2103,7 @@ function setupModel(gltf, filename, displayName) {
   // Kamera auf Bodenhöhe + Augenhöhe setzen
   controls.getObject().position.set(spawnX, lastFloorY + EYE_HEIGHT, spawnZ);
   roomSpawnCenter.set(spawnX, 0, spawnZ);
+  if (pendingStartView !== 'origin') applyStartCamera(model, box, gltf);   // Kamera aus der Datei bzw. Ansicht von außen
 
   overlayTitle.textContent = displayName || filename.replace(/\.glb$/i,'');
   loaderEl.classList.add('hidden');

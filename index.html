@@ -107,16 +107,16 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
 .set-btn{padding:4px 12px;background:transparent;border:1px solid #bbbbbb;color:#000000;letter-spacing:0.1em;cursor:pointer;text-align:center}
 .set-btn.off{color:#888888}
 .set-btn:disabled,input[type=range]:disabled{opacity:0.4;cursor:default}
-#sun-btn{position:fixed;left:16px;bottom:282px;z-index:30;display:none;width:88px;padding:8px 0;text-align:center;border-radius:18px;font-family:inherit;font-size:13px;letter-spacing:0.05em;text-transform:uppercase;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff;cursor:pointer}
+#sun-btn{position:fixed;left:16px;bottom:284px;z-index:30;display:none;width:88px;padding:8px 0;text-align:center;border-radius:18px;font-family:inherit;font-size:13px;letter-spacing:0.05em;text-transform:uppercase;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff;cursor:pointer}
 #sun-btn.active{border-color:#ffffff;box-shadow:0 0 0 1px #ffffff inset}
-#sun-bar{left:16px;bottom:326px;top:auto;width:150px;height:56px}
+#sun-bar{left:16px;bottom:328px;top:auto;width:150px;height:56px}
 #sun-bar .bar-label{top:-22px;bottom:auto}   /* Gradzahl oberhalb des Balkens */
-@media (max-height:520px) and (orientation:landscape){ #sun-bar{left:116px;bottom:282px} }   /* Querformat: Balken rechts neben dem Button */
+@media (max-height:520px) and (orientation:landscape){ #sun-bar{left:116px;bottom:284px} }   /* Querformat: Balken rechts neben dem Button */
 /* Level-Taste (Touch): über dem horizontalen Balken */
 #shift-up-btn,#shift-down-btn{position:fixed;left:16px;z-index:20;display:none;width:88px;height:36px;border-radius:18px;border:2px solid rgba(80,140,255,0.5);background:rgba(80,140,255,0.08);color:rgba(80,140,255,0.9);letter-spacing:0.1em;text-transform:uppercase}
-#shift-down-btn{bottom:196px}
-#shift-up-btn{bottom:238px}
-#shift-label{position:fixed;left:4px;bottom:174px;width:112px;text-align:center;z-index:20;display:none;pointer-events:none;font-size:14px;letter-spacing:0.1em;white-space:nowrap;color:#ffffff;text-shadow:0 0 3px #000,0 0 6px #000}
+#shift-down-btn{bottom:180px}
+#shift-up-btn{bottom:240px}
+#shift-label{position:fixed;left:4px;bottom:218px;width:112px;text-align:center;z-index:20;display:none;pointer-events:none;font-size:14px;letter-spacing:0.1em;white-space:nowrap;color:#ffffff;text-shadow:0 0 3px #000,0 0 6px #000}
 #level-btn{position:fixed;left:16px;bottom:128px;z-index:20;display:none;width:88px;height:44px;border-radius:22px;border:2px solid rgba(80,140,255,0.5);background:rgba(80,140,255,0.08);color:rgba(80,140,255,0.9);letter-spacing:0.1em;text-transform:uppercase}
 #pause-btn{position:fixed;top:14px;right:16px;z-index:30;display:none;padding:8px 16px;background:rgba(255,255,255,0.85);border:1px solid #bbbbbb;color:#888888;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(4px)}
 
@@ -223,7 +223,7 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
   <div class="divider-small"></div>
   
   <div id="drop-zone">
-    <p>Drag or upload your own 3D scan / design here.<br>The 3D file formats are GLB (.glb), FBX (.fbx), STL (.stl) and IFC (.ifc).</p>
+    <p>Drag or upload your own 3D scan / design here.<br>The 3D file formats are GLB, FBX, STL and IFC.</p>
   </div>
   <p id="load-error" data-dyn></p>
   <input type="file" id="file-input" accept=".glb,.GLB,model/gltf-binary,application/octet-stream,*/*" />
@@ -253,7 +253,7 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
     <span class="key">Level</span><span>Level horizon</span>
     <span class="key">Walk / Collision</span><span>Buttons above the circle</span>
     <span class="key">Above Level</span><span>Shift image up / down (hold)</span>
-    <span class="key">Top</span><span>FPS, Screenshot, Pause</span>
+    <span class="key">Top</span><span>FPS, Screenshot, ESC</span>
     <span class="key">Drag / touch screen</span><span>Look around</span>
     <span class="key">Double tap / click</span><span>Go to point</span>
   </div>
@@ -272,8 +272,8 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
     <span id="height-value">1.20 m</span>
 
     <label for="speed-slider">Speed</label>
-    <input type="range" id="speed-slider" min="0.5" max="12" step="0.1" value="1.0" />
-    <span id="speed-value">1.0x</span>
+    <input type="range" id="speed-slider" min="1" max="10" step="0.1" value="1" />
+    <span id="speed-value">1.0</span>
 
     <label for="focal-slider">Focal Length</label>
     <input type="range" id="focal-slider" min="1" max="50" step="1" value="16" />
@@ -349,7 +349,7 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
 <div id="top-row">
   <div id="fps" data-dyn>-- FPS</div>
   <button id="shot-btn">Screenshot</button>
-  <button id="pause-btn">Pause</button>
+  <button id="pause-btn">ESC</button>
 </div>
 
 <div id="speed-toast" data-dyn></div>
@@ -395,7 +395,9 @@ const ROOMS = [
     brightness: 3.0,
     ibl: 0.2,
     eyeHeight: 1.20,
-    bgColor: '#fefefe'
+    bgColor: '#ffffff',
+    mode: 'walking',
+    startView: 'origin'   // Start am Nullpunkt im Walk-Modus (statt Ansicht von außen)
   },
   {
     category: '3D Scan',
@@ -404,7 +406,9 @@ const ROOMS = [
     brightness: 2.5,
     ibl: 0.5,
     eyeHeight: 1.20,
-    bgColor: '#fefefe'
+    bgColor: '#ffffff',
+    mode: 'walking',
+    startView: 'origin'   // Start am Nullpunkt im Walk-Modus (statt Ansicht von außen)
   },
   {
     category: '3D Scan',
@@ -413,7 +417,9 @@ const ROOMS = [
     brightness: 4.0,
     ibl: 0.1,
     eyeHeight: 1.20,
-     bgColor: '#fefefe'
+     bgColor: '#ffffff',
+    mode: 'walking',
+    startView: 'origin'   // Start am Nullpunkt im Walk-Modus (statt Ansicht von außen)
   },
   {
     category: '3D Scan',
@@ -422,7 +428,9 @@ const ROOMS = [
     brightness: 1.8,
     ibl: 1.0,
     eyeHeight: 1.20,
-    bgColor: '#7a7a7a'
+    bgColor: '#7a7a7a',
+    mode: 'walking',
+    startView: 'origin'   // Start am Nullpunkt im Walk-Modus (statt Ansicht von außen)
   },
   {
     category: '3D Scan',
@@ -431,7 +439,9 @@ const ROOMS = [
     brightness: 3.5,
     ibl: 0.3,
     eyeHeight: 1.20,
-    bgColor: '#f5f0e8'
+    bgColor: '#ffffff',
+    mode: 'walking',
+    startView: 'origin'   // Start am Nullpunkt im Walk-Modus (statt Ansicht von außen)
   },
   {
     category: '3D Scan',
@@ -440,7 +450,9 @@ const ROOMS = [
     brightness: 2.0,
     ibl: 1.0,
     eyeHeight: 1.20,
-    bgColor: '#fefefe'
+    bgColor: '#fefefe',
+    mode: 'walking',
+    startView: 'origin'   // Start am Nullpunkt im Walk-Modus (statt Ansicht von außen)
   },
   {
     category: '3D Konstruction',
@@ -459,8 +471,9 @@ const ROOMS = [
     ibl: 0.3,
     eyeHeight: 1.20,
     bgColor: '#fefefe',
-    mode: 'flying',
-    speed: 6.0
+    mode: 'walking',
+    startView: 'origin',   // Start am Nullpunkt im Walk-Modus
+    speed: 2   // Skala 1-10
   },
   {
     category: '3D Konstruction',
@@ -471,7 +484,7 @@ const ROOMS = [
     eyeHeight: 1.20,
     bgColor: '#f0f0f0',
     mode: 'flying',
-    speed: 12.0
+    speed: 10   // Maximum der Skala 1-10
   },
   // ── NEU: 10. Beispiel - Platzhalter, Datei noch als example_10.glb
   // hinzufügen (Kategorie/Name/Lichtwerte nach Bedarf anpassen) ────
@@ -484,7 +497,7 @@ const ROOMS = [
     eyeHeight: 1.20,
     bgColor: '#fefefe',
     mode: 'flying',
-    speed: 12.0,   // Maximum des Reglers
+    speed: 10,   // Maximum der Skala 1-10
     light: 0.01    // Minimum des Reglers
   }
 ];
@@ -578,7 +591,7 @@ const STATIC_DE = {
   'Compare several images using transparency:': 'Mehrere Bilder mit Hilfe von Transparenz vergleichen:',
   'Image comparison': 'Bildvergleich',
   'Drag or upload your own 3D scan / design here.': 'Ziehe deinen eigenen 3D-Scan / Entwurf hierher oder lade ihn hoch.',
-  'The 3D file formats are GLB (.glb), FBX (.fbx), STL (.stl) and IFC (.ifc).': 'Die 3D-Dateiformate sind GLB (.glb), FBX (.fbx), STL (.stl) und IFC (.ifc).',
+  'The 3D file formats are GLB, FBX, STL and IFC.': 'Die 3D-Dateiformate sind GLB, FBX, STL und IFC.',
   // Hinweise (Desktop)
   'Move': 'Bewegen', 'Walk / Fly': 'Gehen / Fliegen', 'Up / Down (Fly)': 'Hoch / Runter (Fliegen)',
   'Faster / Slower': 'Schneller / Langsamer', 'Shift image up / down': 'Bild nach oben / unten verschieben',
@@ -606,7 +619,7 @@ const I18N = {
     'mode.walk': 'Walk Mode', 'mode.fly': 'Fly Mode', 'on': 'On', 'off': 'Off', 'ui.keyboard': 'Keyboard', 'ui.screen': 'On-screen',
     'sun.on': 'Sun On', 'sun.off': 'Sun Off', 'sun.label': x => 'sun ' + x + '°', 'sun.na': 'STL / IFC / FBX only',
     'coll.on': 'Collision On', 'coll.off': 'Collision Off', 'toast.coll.on': 'Collision on', 'toast.coll.off': 'Collision off',
-    'speed.label': x => 'speed ' + x + 'x', 'speed.toast': x => 'Speed ' + x + 'x',
+    'speed.label': x => 'speed ' + x, 'speed.toast': x => 'Speed ' + x,
     'angle.label': x => 'angle ' + x + ' mm', 'shift.label': x => 'shift ' + x, 'shift.toast': x => 'Shift Y ' + x,
     'shot.saved': 'Screenshot saved', 'shot.failed': 'Screenshot failed', 'light.none': 'none in file',
     'copy': 'Copy', 'copied': 'Copied', 'copyfail': 'Copy failed',
@@ -622,7 +635,7 @@ const I18N = {
     'mode.walk': 'Geh-Modus', 'mode.fly': 'Flug-Modus', 'on': 'An', 'off': 'Aus', 'ui.keyboard': 'Tastatur', 'ui.screen': 'Bildschirm',
     'sun.on': 'Sonne An', 'sun.off': 'Sonne Aus', 'sun.label': x => 'Sonne ' + x + '°', 'sun.na': 'nur STL / IFC / FBX',
     'coll.on': 'Kollision An', 'coll.off': 'Kollision Aus', 'toast.coll.on': 'Kollision an', 'toast.coll.off': 'Kollision aus',
-    'speed.label': x => 'Tempo ' + x + 'x', 'speed.toast': x => 'Tempo ' + x + 'x',
+    'speed.label': x => 'Tempo ' + x, 'speed.toast': x => 'Tempo ' + x,
     'angle.label': x => 'Winkel ' + x + ' mm', 'shift.label': x => 'Shift ' + x, 'shift.toast': x => 'Shift Y ' + x,
     'shot.saved': 'Screenshot gespeichert', 'shot.failed': 'Screenshot fehlgeschlagen', 'light.none': 'keine in Datei',
     'copy': 'Kopieren', 'copied': 'Kopiert', 'copyfail': 'Fehlgeschlagen',
@@ -832,12 +845,12 @@ scene.add(dirLight);
 
 // ── Sonnenlicht für STL-Dateien ──────────────────────────────────
 // STL hat keine Lichter. Die Sonne ist ein Richtungslicht mit fester Höhe
-// von 45° über dem Horizont und Schatten. Einstellbar ist nur der Winkel
+// von 35° über dem Horizont und Schatten. Einstellbar ist nur der Winkel
 // um die senkrechte Achse (in Blender: Z), um den Lichteinfall am Gebäude
 // auszurichten. 0° = Licht kommt aus der Blender-+X-Richtung, die Drehung
 // zählt wie in Blender (gegen den Uhrzeigersinn von oben). Nur bei STL
 // verfügbar, standardmäßig aus.
-const SUN_ELEVATION_DEG = 45;
+const SUN_ELEVATION_DEG = 35;
 const sunLight = new THREE.DirectionalLight(0xfff4e0, 2.4);
 sunLight.visible = false;
 sunLight.castShadow = true;
@@ -1241,7 +1254,7 @@ lightSlider.addEventListener('input', () => {
   applyLightStrength();
 });
 speedSlider.addEventListener('input', () => {
-  setSpeedMultiplier(parseFloat(speedSlider.value));
+  setSpeedUi(parseFloat(speedSlider.value));
 });
 bgColor.addEventListener('input', () => {
   currentBgColor = new THREE.Color(bgColor.value);
@@ -1441,13 +1454,18 @@ function placeBarKnob(el, knob, f) {
   knob.style.transform = `translate(calc(-50% + ${(f * 2 - 1) * travel}px), -50%)`;
 }
 
-// Geschwindigkeit (rechts, unter dem Joystick): logarithmisch SPEED_MIN ... SPEED_MAX
-const SPEED_MIN = 0.5, SPEED_MAX = 12;
-barSlider(barSpeed, f => setSpeedMultiplier(SPEED_MIN * Math.pow(SPEED_MAX / SPEED_MIN, f)));
+// Geschwindigkeit (rechts, unter dem Joystick). Angezeigt wird eine Skala von 1 bis 10;
+// der tatsächliche Faktor reicht von 1.0 bis 15.6 (= bisheriger Höchstwert 12 + 30 %).
+const SPEED_UI_MIN = 1, SPEED_UI_MAX = 10;
+const SPEED_MULT_MIN = 1.0, SPEED_MULT_MAX = 15.6;
+const speedUiToMult = d => SPEED_MULT_MIN + (d - SPEED_UI_MIN) * (SPEED_MULT_MAX - SPEED_MULT_MIN) / (SPEED_UI_MAX - SPEED_UI_MIN);
+const speedMultToUi = m => SPEED_UI_MIN + (m - SPEED_MULT_MIN) * (SPEED_UI_MAX - SPEED_UI_MIN) / (SPEED_MULT_MAX - SPEED_MULT_MIN);
+barSlider(barSpeed, f => setSpeedUi(SPEED_UI_MIN + f * (SPEED_UI_MAX - SPEED_UI_MIN)));
 function syncSpeedBar() {
   if (!uiMode) return;
-  speedBarLabel.textContent = t('speed.label', speedMultiplier.toFixed(1));
-  placeBarKnob(barSpeed, barSpeedKnob, Math.log(speedMultiplier / SPEED_MIN) / Math.log(SPEED_MAX / SPEED_MIN));
+  const ui = speedMultToUi(speedMultiplier);
+  speedBarLabel.textContent = t('speed.label', ui.toFixed(1));
+  placeBarKnob(barSpeed, barSpeedKnob, (ui - SPEED_UI_MIN) / (SPEED_UI_MAX - SPEED_UI_MIN));
 }
 
 // Sonnenwinkel (oben links, nur bei STL mit eingeschalteter Sonne)
@@ -1463,12 +1481,14 @@ function syncFocalBar() {
 
 // Zentrale Stelle für die Geschwindigkeit (Regler, Balken, E/R-Tasten, Voreinstellungen)
 function setSpeedMultiplier(m) {
-  speedMultiplier = Math.min(SPEED_MAX, Math.max(SPEED_MIN, m));
+  speedMultiplier = Math.min(SPEED_MULT_MAX, Math.max(SPEED_MULT_MIN, m));
   MOVE_SPEED = BASE_MOVE_SPEED * speedMultiplier;
-  speedSlider.value = speedMultiplier;
-  speedVal.textContent = speedMultiplier.toFixed(1) + 'x';
+  const ui = speedMultToUi(speedMultiplier);
+  speedSlider.value = ui;
+  speedVal.textContent = ui.toFixed(1);
   syncSpeedBar();
 }
+function setSpeedUi(d) { setSpeedMultiplier(speedUiToMult(Math.min(SPEED_UI_MAX, Math.max(SPEED_UI_MIN, d)))); }
 // ── Lens Shift (wie "Shift Y" an der Blender-Kamera) ─────────────
 // Verschiebt das Bild vertikal OHNE die Kamera zu neigen - die Fluchten
 // bleiben senkrecht, man sieht aber mehr Himmel und weniger Boden.
@@ -1547,7 +1567,7 @@ function adjustSpeedByKeys(delta) {
   const dir = (keys.faster ? 1 : 0) - (keys.slower ? 1 : 0);
   if (!dir) return;
   setSpeedMultiplier(speedMultiplier * Math.exp(dir * 1.2 * Math.min(delta, 0.1)));
-  showToast(t('speed.toast', speedMultiplier.toFixed(1)));
+  showToast(t('speed.toast', speedMultToUi(speedMultiplier).toFixed(1)));
 }
 
 // ── Blickrichtung per Touch auf dem Bildschirm ───────────────────
@@ -1692,7 +1712,7 @@ function loadRoomByIndex(index) {
   // Modus (Standard: walking)
   setFlightMode((config.mode || 'walking') === 'flying');
   // Geschwindigkeit (Standard: 1.0x)
-  setSpeedMultiplier(config.speed || 1.0);
+  setSpeedUi(config.speed || 1);   // Skala 1-10
   setLightMultiplier(config.light || 1.0);
   
   pendingStartView = config.startView || null;
@@ -1952,6 +1972,7 @@ function loadGLBFromFile(file) {
 // Pro Projekt kann in ROOMS  startView: 'origin'  den alten Start am Nullpunkt wählen.
 // Nicht übernommen werden seitliche Neigung (Roll) und Kamera-Bildverschiebung.
 const START_FOCAL_MM = 28;
+const START_FIT_MARGIN = 1.06;        // Rand um das Modell im Bild (1 = Ecken genau am Bildrand)
 const START_ELEVATION_DEG = 35;     // Blick von oben schräg auf das Modell
 const START_AZIMUTH_DEG = 45;       // Ansicht von einer Ecke
 let pendingStartView = null;
@@ -1997,9 +2018,20 @@ function applyStartCamera(model, box, gltf) {
   const R = Math.max(0.5, box.getSize(new THREE.Vector3()).length() / 2);
   const vfov = THREE.MathUtils.degToRad(camera.fov);
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-  const dist = R / Math.sin(Math.min(vfov, hfov) / 2) * 1.1;
   const el = THREE.MathUtils.degToRad(START_ELEVATION_DEG), az = THREE.MathUtils.degToRad(START_AZIMUTH_DEG);
   const dir = new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+  // Abstand so, dass alle 8 Ecken der Modell-Box gerade noch im Bild liegen (plus kleiner Rand).
+  // Das ist näher als eine Umkugel um das Modell.
+  const f = dir.clone().negate();
+  const right = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize();
+  const upv = new THREE.Vector3().crossVectors(right, f);
+  const tanH = Math.tan(hfov / 2) / START_FIT_MARGIN, tanV = Math.tan(vfov / 2) / START_FIT_MARGIN;
+  let dist = R * 0.5;
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    const r = new THREE.Vector3(x, y, z).sub(center);
+    const rf = r.dot(f);
+    dist = Math.max(dist, Math.abs(r.dot(right)) / tanH - rf, Math.abs(r.dot(upv)) / tanV - rf);
+  }
   const pos = center.clone().addScaledVector(dir, dist);
   setCameraPose(pos, center.clone().sub(pos));
   if (dist * 1.5 > camera.far) { camera.far = dist * 3; camera.updateProjectionMatrix(); }   // sehr große Modelle nicht abschneiden

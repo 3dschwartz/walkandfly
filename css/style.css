@@ -1,0 +1,168 @@
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;font-size:14px;overflow:hidden;height:100dvh;touch-action:none}
+
+#loader{position:fixed;inset:0;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;z-index:100;transition:opacity 0.6s ease}
+#loader.hidden{opacity:0;pointer-events:none}
+#loader h1{font-weight:400;letter-spacing:0.3em;color:#000000}
+.progress-bar{width:min(320px,80vw);height:2px;background:#e0e0e0}
+.progress-fill{height:100%;background:#000000;width:0%;transition:width 0.3s ease}
+#loader-status{letter-spacing:0.15em;color:#666666}
+
+/* ── Startseite mit Raumauswahl ──────────────────────────── */
+#upload-screen{position:fixed;inset:0;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:28px;z-index:90;overflow-y:auto;padding:40px 20px;touch-action:pan-y}
+#upload-screen.hidden{display:none}
+#upload-screen h1{font-weight:400;letter-spacing:0.3em;color:#000000}
+#upload-screen .subtitle{width:min(620px,92vw);letter-spacing:0.2em;color:#555555;text-align:left;margin-top:-14px;margin-bottom:-14px}
+#load-error{display:none;width:min(620px,92vw);padding:10px 14px;border:1px solid #b00020;color:#b00020;text-align:center;line-height:1.5;word-break:break-word}
+#upload-screen .prompt-box{width:min(620px,92vw);margin-top:-14px;margin-bottom:-14px;text-align:left;color:#555555;line-height:1.6;letter-spacing:0.03em}
+#upload-screen .prompt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;color:#000000}
+#upload-screen .prompt-title{margin-bottom:8px;color:#000000}
+#upload-screen .prompt-item{margin-bottom:6px}
+#upload-screen .prompt-item summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;color:#000000;padding:4px 0}
+#upload-screen .prompt-item summary::-webkit-details-marker{display:none}
+#upload-screen .prompt-item .prompt-label::before{content:'\25B8';display:inline-block;width:1.2em;transition:transform 0.15s}
+#upload-screen .prompt-item[open] .prompt-label::before{transform:rotate(90deg)}
+#prompt-ext,#prompt-int{white-space:pre-line;margin:4px 0 8px 1.2em}
+#upload-screen .compare-note{margin-top:4px}
+#upload-screen .compare-note a{color:#000000;text-decoration:underline}
+#upload-screen .title-row{width:min(620px,92vw);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:12px}
+#upload-screen .title-row h1{grid-column:2}
+#upload-screen .title-row #lang-btn{grid-column:3;justify-self:end}
+#upload-screen .steps{width:min(620px,92vw);margin-top:-14px;padding-left:1.2em;letter-spacing:0.03em;color:#555555;text-align:left;line-height:1.6}
+#upload-screen .intro{width:min(620px,92vw);letter-spacing:0.03em;color:#555555;text-align:center;line-height:1.6;margin-top:-14px}
+
+.room-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;width:min(620px,92vw)}
+.room-card{min-height:84px;justify-content:center;padding:18px 14px;background:transparent;border:1px solid #cccccc;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:border-color 0.2s,background 0.2s}
+.room-card:hover,.room-card:active{border-color:#000000;background:rgba(0,0,0,0.04)}
+.room-card .room-category{letter-spacing:0.15em;color:#888888}
+.room-card .room-name{letter-spacing:0.1em;color:#000000}
+.room-card.active{border-color:#000000;background:rgba(0,0,0,0.05)}
+
+.divider-small{width:min(320px,60vw);height:1px;background:#dddddd}
+
+#drop-zone{width:min(620px,92vw);min-height:84px;padding:10px 16px;border:1px solid #cccccc;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;cursor:pointer;transition:border-color 0.2s,background 0.2s}
+#drop-zone:hover,#drop-zone.dragover{border-color:#000000;background:rgba(0,0,0,0.04)}
+#drop-zone p{letter-spacing:0.05em;color:#666666;text-align:center;line-height:1.4}
+#file-input{display:none}
+.upload-btn{width:min(420px,85vw);height:70px;background:transparent;border:1px solid #bbbbbb;color:#888888;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:border-color 0.2s,color 0.2s;display:flex;align-items:center;justify-content:center}
+.upload-btn:hover,.upload-btn:active{border-color:#000000;color:#000000}
+
+/* Overlay */
+#overlay{position:fixed;inset:0;background:rgba(255,255,255,0.94);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;z-index:50;backdrop-filter:blur(4px);transition:opacity 0.3s ease;overflow-y:auto;padding:40px 0;touch-action:pan-y}
+#overlay.hidden{opacity:0;pointer-events:none}
+#overlay h2{font-weight:400;letter-spacing:0.25em;color:#000000}
+.controls-hint{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;letter-spacing:0.08em;color:#888888;line-height:1.7}
+.controls-hint .key{color:#000000;text-align:right}
+.settings-grid{display:grid;grid-template-columns:auto minmax(90px,140px) auto;column-gap:10px;row-gap:10px;align-items:center;width:min(320px,88vw)}
+.settings-grid label{letter-spacing:0.1em;color:#888888;text-transform:uppercase;text-align:left;white-space:nowrap}
+.settings-grid input[type=range]{width:100%;accent-color:#000000;cursor:pointer}
+.settings-grid span{color:#000000;text-align:left;font-size:inherit;white-space:nowrap}
+.divider{width:min(320px,88vw);height:1px;background:#dddddd;margin:2px 0}
+.btn-row{display:flex;gap:12px;margin-top:4px}
+.start-btn{padding:10px 32px;background:transparent;border:1px solid #000000;color:#000000;letter-spacing:0.25em;text-transform:uppercase;cursor:pointer;transition:background 0.2s,color 0.2s}
+.start-btn:hover,.start-btn:active{background:#000000;color:#ffffff}
+.new-file-btn{padding:10px 20px;background:transparent;border:1px solid #cccccc;color:#555555;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:border-color 0.2s,color 0.2s}
+.new-file-btn:hover,.new-file-btn:active{border-color:#888888;color:#888888}
+
+/* Fadenkreuz (nur Desktop) */
+#crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:20px;height:20px;pointer-events:none;z-index:10;opacity:0;transition:opacity 0.3s ease}
+#crosshair.visible{opacity:0.6}
+#crosshair::before,#crosshair::after{content:'';position:absolute;background:#ffffff}
+#crosshair::before{width:1px;height:100%;left:50%;top:0}
+#crosshair::after{width:100%;height:1px;top:50%;left:0}
+
+#canvas{display:block;position:fixed;inset:0}
+
+#esc-hint{position:fixed;top:14px;right:16px;letter-spacing:0.15em;color:#555555;text-transform:uppercase;pointer-events:none;z-index:10;opacity:0;transition:opacity 0.3s ease}
+#esc-hint.visible{opacity:1}
+
+/* Touch-Balken: links horizontal (links/rechts), rechts vertikal (vor/zurück) */
+.touch-bar{position:fixed;z-index:20;display:none;border-radius:30px;border:2px solid rgba(80,140,255,0.5);background:rgba(80,140,255,0.08)}
+#bar-h{left:16px;bottom:50px;width:min(34vw,170px);height:56px}
+#joy{right:16px;bottom:146px;width:130px;height:130px;border-radius:50%}
+#bar-speed{right:16px;bottom:56px;width:130px;height:56px}
+.bar-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(80,140,255,0.6);pointer-events:none}
+.bar-label{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);letter-spacing:0.1em;color:rgba(80,140,255,0.6);text-transform:uppercase;white-space:nowrap;pointer-events:none}
+
+/* Touch Hoch/Runter-Pfeile (Mitte) */
+#flight-updown{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;z-index:20;display:none;flex-direction:column;gap:10px}
+#flight-updown button{width:52px;height:52px;border-radius:50%;border:2px solid rgba(80,140,255,0.5);background:rgba(80,140,255,0.08);color:rgba(80,140,255,0.9);font-size:1.2rem;line-height:1}
+
+/* Pause-Button (Touch) */
+#speed-toast{position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:30;display:none;padding:4px 10px;background:rgba(255,255,255,0.85);border:1px solid #bbbbbb;color:#000000;letter-spacing:0.1em;pointer-events:none}
+#fps{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;display:none;padding:4px 10px;background:rgba(255,255,255,0.85);border:1px solid #bbbbbb;color:#000000;letter-spacing:0.1em;pointer-events:none}
+#flight-btn{position:fixed;top:14px;left:16px;z-index:30;display:none;padding:8px 16px;background:rgba(255,255,255,0.85);border:1px solid #bbbbbb;color:#888888;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(4px)}
+#flight-btn.active{border-color:#000000;color:#000000}
+#coll-btn,#shot-btn{position:fixed;top:56px;z-index:30;display:none;padding:8px 16px;background:rgba(255,255,255,0.85);border:1px solid #bbbbbb;color:#000000;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(4px)}
+#coll-btn{left:16px}
+#shot-btn{right:16px}
+#coll-btn.off{color:#888888}
+.set-btn{padding:4px 12px;background:transparent;border:1px solid #bbbbbb;color:#000000;letter-spacing:0.1em;cursor:pointer;text-align:center}
+.set-btn.off{color:#888888}
+.set-btn:disabled,input[type=range]:disabled{opacity:0.4;cursor:default}
+#sun-btn{position:fixed;left:16px;bottom:284px;z-index:30;display:none;width:88px;padding:8px 0;text-align:center;border-radius:18px;font-family:inherit;font-size:13px;letter-spacing:0.05em;text-transform:uppercase;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff;cursor:pointer}
+#sun-btn.active{border-color:#ffffff;box-shadow:0 0 0 1px #ffffff inset}
+#sun-bar{left:16px;bottom:328px;top:auto;width:150px;height:56px}
+#sun-bar .bar-label{top:-22px;bottom:auto}   /* Gradzahl oberhalb des Balkens */
+@media (max-height:520px) and (orientation:landscape){ #sun-bar{left:116px;bottom:284px} }   /* Querformat: Balken rechts neben dem Button */
+/* Level-Taste (Touch): über dem horizontalen Balken */
+#shift-up-btn,#shift-down-btn{position:fixed;left:16px;z-index:20;display:none;width:88px;height:36px;border-radius:18px;border:2px solid rgba(80,140,255,0.5);background:rgba(80,140,255,0.08);color:rgba(80,140,255,0.9);letter-spacing:0.1em;text-transform:uppercase}
+#shift-down-btn{bottom:180px}
+#shift-up-btn{bottom:240px}
+#shift-label{position:fixed;left:4px;bottom:218px;width:112px;text-align:center;z-index:20;display:none;pointer-events:none;font-size:14px;letter-spacing:0.1em;white-space:nowrap;color:#ffffff;text-shadow:0 0 3px #000,0 0 6px #000}
+#level-btn{position:fixed;left:16px;bottom:128px;z-index:20;display:none;width:88px;height:44px;border-radius:22px;border:2px solid rgba(80,140,255,0.5);background:rgba(80,140,255,0.08);color:rgba(80,140,255,0.9);letter-spacing:0.1em;text-transform:uppercase}
+#pause-btn{position:fixed;top:14px;right:16px;z-index:30;display:none;padding:8px 16px;background:rgba(255,255,255,0.85);border:1px solid #bbbbbb;color:#888888;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(4px)}
+
+#info{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);letter-spacing:0.15em;color:#666666;text-transform:uppercase;pointer-events:none;z-index:10}
+
+/* VR-Button Styling - fließt jetzt inline im btn-row neben "Enter",
+   erscheint dadurch automatisch erst nach der Projektauswahl (das
+   #overlay, das den btn-row enthält, ist vorher per .hidden verborgen) */
+#VRButton {
+  position: static !important;
+  background: transparent !important;
+  border: 1px solid #000000 !important;
+  color: #000000 !important;
+  letter-spacing: 0.25em !important;
+  text-transform: uppercase !important;
+  padding: 10px 32px !important;
+  cursor: pointer !important;
+  opacity: 1 !important;
+  transition: background 0.2s, color 0.2s;
+}
+#VRButton:hover {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+#VRButton:disabled {
+  opacity: 0.4 !important;
+  cursor: default !important;
+}
+
+/* ── Mobile (Klasse .touch am body): weiße Beschriftung auf dunklem Grund ── */
+.touch .touch-bar{background:rgba(0,0,0,0.45);border-color:rgba(255,255,255,0.75)}
+.touch .bar-knob{background:rgba(255,255,255,0.9)}
+.touch .bar-label{color:#ffffff;text-shadow:0 0 3px #000,0 0 6px #000}
+.touch #flight-updown button,.touch #level-btn,.touch #flight-btn,.touch #coll-btn{background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff}
+.touch #flight-btn.active{border-color:#ffffff}
+.touch #coll-btn.off{opacity:0.7}
+.touch #speed-toast{background:rgba(0,0,0,0.55);border-color:rgba(255,255,255,0.75);color:#ffffff}
+/* Walk/Fly und Collision: rechts über dem Move-Joystick */
+.touch #flight-btn,.touch #coll-btn{position:fixed;top:auto;left:auto;right:16px;width:130px;padding:8px 6px;font-size:13px;letter-spacing:0.05em;text-align:center;border-radius:18px}
+.touch #flight-btn{bottom:290px}
+.touch #coll-btn{bottom:334px}
+@media (max-height:520px) and (orientation:landscape){
+  .touch #flight-btn{right:162px;bottom:146px}
+  .touch #coll-btn{right:162px;bottom:190px}
+}
+/* Obere Leiste (Mobile): FPS, Screenshot und Pause in einer Zeile, gleiche Größe/Schrift wie die übrigen Buttons */
+#top-row{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:8px;align-items:stretch}
+#top-row #fps{position:static;transform:none;display:none;white-space:nowrap;flex-shrink:0}
+#top-row #shot-btn,#top-row #pause-btn{position:static;top:auto;right:auto;left:auto;bottom:auto}
+.touch #top-row #fps,.touch #top-row button{font-family:inherit;padding:8px 12px;font-size:13px;letter-spacing:0.05em;line-height:normal;text-transform:uppercase;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff;backdrop-filter:none}
+.touch #speed-toast{top:58px}
+.touch #shift-up-btn,.touch #shift-down-btn{background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff;font-size:13px;letter-spacing:0.05em}
+
+.touch-device .desktop-only{display:none}
+.touch{-webkit-user-select:none;user-select:none}
+.touch .touch-bar,.touch #flight-updown button,.touch #level-btn,.touch #shift-up-btn,.touch #shift-down-btn,.touch #top-row button{cursor:pointer}

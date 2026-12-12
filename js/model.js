@@ -4,18 +4,20 @@ import * as THREE from 'three';
 import { S, H } from './shared.js';
 import { loaderEl, overlayEl, overlayTitle } from './dom.js';
 import { camera, renderer, scene, setFocalLength } from './scene.js';
-import { applySun, collectModelLights, modelLights, updateSunUI } from './lights.js';
+import { applySun, collectModelLights, updateSunUI } from './lights.js';
 import { controls, roomSpawnCenter } from './controls.js';
 import { setFlightMode } from './keyboard.js';
 import { applyLensShift } from './touch-ui.js';
 
 // ── Modell einrichten ────────────────────────────────────────────
 // ── Startkamera ──────────────────────────────────────────────────
-// Enthält die GLB/FBX-Datei eine Kamera, werden Position, Blickrichtung und
-// Brennweite übernommen. Ohne Kamera (immer bei STL/IFC) startet die Kamera
+// Nur bei GLB: Enthält die Datei eine Kamera, werden Position, Blickrichtung und
+// Brennweite übernommen (auch bei ROOMS startView: 'origin'). Kameras und Lichter
+// aus FBX/IFC/STL werden ignoriert (entfernt). Ohne Kamera (immer bei FBX/STL/IFC) startet die Kamera
 // außerhalb des Modells, von oben (Blick auf die Mitte), mit 28 mm. In beiden
 // Fällen im Flugmodus, damit die Position nicht auf den Boden einrastet.
-// Pro Projekt kann in ROOMS  startView: 'origin'  den alten Start am Nullpunkt wählen.
+// Pro Projekt kann in ROOMS  startView: 'origin'  den Start am Nullpunkt wählen
+// (gilt nur, wenn die GLB keine Kamera enthält).
 // Nicht übernommen werden seitliche Neigung (Roll) und Kamera-Bildverschiebung.
 const START_FOCAL_MM = 28;
 
@@ -26,6 +28,8 @@ const START_ELEVATION_DEG = 35;
 const START_AZIMUTH_DEG = 45;
        // Ansicht von einer Ecke
 S.pendingStartView = null;
+
+const isGlbModel = gltf => !(gltf.isFbx || gltf.isIfc || gltf.isStl);
 
 function findFileCamera(model) {
   let cam = null;
@@ -45,24 +49,19 @@ function applyStartCamera(model, box, gltf) {
   S.lensShift = 0; applyLensShift();
   model.updateMatrixWorld(true);
   const center = box.getCenter(new THREE.Vector3());
-  const fileCam = findFileCamera(model);
+  const fileCam = isGlbModel(gltf) ? findFileCamera(model) : null;   // nur GLB-Kameras
   if (fileCam) {
     fileCam.updateWorldMatrix(true, false);
     const pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
     fileCam.matrixWorld.decompose(pos, q, sc);
-    let fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q);               // glTF/three: Blick entlang -Z
-    if (gltf.isFbx) {                                                        // FBX: Kamera blickt meist entlang +X
-      const alt = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
-      const toCenter = center.clone().sub(pos).normalize();
-      if (alt.dot(toCenter) > fwd.dot(toCenter)) fwd = alt;                  // die Achse, die zum Modell zeigt
-    }
+    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q);             // glTF/three: Blick entlang -Z
     setCameraPose(pos, fwd);
     // Brennweite aus dem Sichtfeld (Sensor 36 mm entlang der längeren Bildseite, wie in Blender)
     const asp = fileCam.aspect > 0 ? fileCam.aspect : camera.aspect;
     const half = Math.tan(THREE.MathUtils.degToRad(fileCam.fov) / 2);
-    // GLB: yfov (vertikal). FBX: FieldOfView ist die horizontale Öffnung.
-    const tanH = gltf.isFbx ? half : half * asp;
-    const tanV = gltf.isFbx ? half / asp : half;
+    // GLB: yfov (vertikal)
+    const tanH = half * asp;
+    const tanV = half;
     setFocalLength(Math.round(18 / (asp >= 1 ? tanH : tanV)));
     return;
   }
@@ -116,10 +115,16 @@ function setupModel(gltf, filename, displayName) {
   S.collisionMeshes=[];
   const model=S.currentModel=gltf.scene;
   model.traverse(c=>{ if(c.isMesh){ c.castShadow=c.receiveShadow=true; S.collisionMeshes.push(c); } });
+  const isGlb = isGlbModel(gltf);
+  if (!isGlb) {                                   // FBX/IFC/STL: Lichter und Kameras aus der Datei ignorieren
+    const drop = [];
+    model.traverse(o => { if (o.isLight || o.isCamera) drop.push(o); });
+    drop.forEach(o => o.removeFromParent());
+  }
   scene.add(model);
   buildBVHProgressively(S.collisionMeshes);
   collectModelLights(model);
-  S.sunAvailable = !!(gltf.isStl || gltf.isIfc || (gltf.isFbx && modelLights.length === 0));   // Sonne nur bei STL/IFC (Dateien ohne Lichter) einschaltbar, standardmäßig aus
+  S.sunAvailable = !isGlb;   // Sonne nur bei Formaten ohne Lichter (FBX/IFC/STL) einschaltbar, standardmäßig aus
   S.sunEnabled = false;
   applySun();
   updateSunUI();
@@ -191,7 +196,8 @@ function setupModel(gltf, filename, displayName) {
   // Kamera auf Bodenhöhe + Augenhöhe setzen
   controls.getObject().position.set(spawnX, S.lastFloorY + S.EYE_HEIGHT, spawnZ);
   roomSpawnCenter.set(spawnX, 0, spawnZ);
-  if (S.pendingStartView !== 'origin') applyStartCamera(model, box, gltf);   // Kamera aus der Datei bzw. Ansicht von außen
+  // GLB mit Kamera: immer diese Kamera. Sonst Ansicht von außen, außer startView 'origin'.
+  if (S.pendingStartView !== 'origin' || (isGlb && findFileCamera(model))) applyStartCamera(model, box, gltf);
 
   overlayTitle.textContent = displayName || filename.replace(/\.glb$/i,'');
   loaderEl.classList.add('hidden');

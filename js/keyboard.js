@@ -42,6 +42,7 @@ document.addEventListener('keydown', e => {
   if (e.code==='Escape' && S.uiMode && S.touchActive) showOverlay();   // Pause im Bildschirm-Layer
   if (e.code==='Tab')   { e.preventDefault(); toggleFlightMode(); }
   if (e.code==='KeyQ' && playing()) H.startLevel();
+  if (e.code==='KeyO' && !e.repeat && playing()) H.orbitToggle();
   if (e.code==='KeyE') keys.faster=true;
   if (e.code==='KeyC' && !e.repeat && playing()) H.setCollisionEnabled(!S.collisionEnabled, true);
   if (e.code==='KeyP' && !e.repeat && playing()) H.requestScreenshot();

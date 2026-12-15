@@ -173,7 +173,7 @@ const AT_STOP_WALK = 0.4;
 const AT_STOP_FLY  = 0.8;
    // Abstand vor dem Zielpunkt (Fly, 3D)
 function startTravelTo(ndcX, ndcY) {
-  if (S.collisionMeshes.length === 0) return;
+  if (S.collisionMeshes.length === 0 || S.orbitActive) return;
   atRay.setFromCamera({ x: ndcX, y: ndcY }, camera);
   atRay.near = 0; atRay.far = 1e5;
   const hits = atRay.intersectObjects(S.collisionMeshes, true);
@@ -232,6 +232,7 @@ function runAutoTravel(delta, pivot) {
 export function updateMovement(delta){
   updateLevel(delta);
   if (playing()) { adjustSpeedByKeys(delta); adjustLensShiftByKeys(delta); }
+  if (S.orbitActive) { S.autoTravel = null; return; }   // Orbit: Position wird von orbit.js geführt
   const pivot=controls.getObject();
   const speed=S.MOVE_SPEED*delta;
   camera.getWorldDirection(tmpVec); tmpVec.y=0; tmpVec.normalize();

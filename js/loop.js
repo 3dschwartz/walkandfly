@@ -8,6 +8,7 @@ import { updateVRMovement } from './vr.js';
 import { applyLensShift } from './touch-ui.js';
 import { takeScreenshot } from './tools.js';
 import { updateMovement } from './movement.js';
+import { updateOrbit } from './orbit.js';
 
 // ── Render-Loop (WebXR-kompatibel) ───────────────────────────────
 const clock=new THREE.Clock();
@@ -35,6 +36,7 @@ function animate(){
       updateVRMovement(delta);
     } else {
       updateMovement(delta);
+      updateOrbit();
     }
     
     renderer.render(scene, camera);

@@ -20,6 +20,7 @@ export function showOverlay() {
   fpsEl.style.display='none';
   flightUpDown.style.display='none';
   levelBtn.style.display='none';
+  H.syncOrbitUi(false);
   shiftUpBtn.style.display='none';
   shiftDownBtn.style.display='none';
   shiftLabel.style.display='none';
@@ -43,6 +44,7 @@ function hideOverlay() {
   else {
     if (S.flightMode) flightUpDown.style.display='flex';
     levelBtn.style.display='block';
+    H.syncOrbitUi(true);
     shiftUpBtn.style.display='block';
     shiftDownBtn.style.display='block';
     shiftLabel.style.display='block';

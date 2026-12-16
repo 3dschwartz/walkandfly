@@ -16,7 +16,7 @@ function applyLook(dx, dy) {
   lookEuler.setFromQuaternion(camera.quaternion);
   // Umgekehrte Wisch-Richtung: nach links wischen = Kamera dreht nach rechts,
   // nach oben wischen = Kamera blickt nach unten (und umgekehrt).
-  lookEuler.y += dx * 0.005;
+  lookEuler.y += dx * 0.005 * (S.orbitActive ? -1 : 1);   // im Orbit umgekehrt: nach rechts wischen = Bild läuft von links nach rechts
   lookEuler.x += dy * 0.005;
   lookEuler.x = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, lookEuler.x));
   camera.quaternion.setFromEuler(lookEuler);

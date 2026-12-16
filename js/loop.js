@@ -36,7 +36,7 @@ function animate(){
       updateVRMovement(delta);
     } else {
       updateMovement(delta);
-      updateOrbit();
+      updateOrbit(delta);
     }
     
     renderer.render(scene, camera);

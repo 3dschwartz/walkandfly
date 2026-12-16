@@ -7,6 +7,8 @@
 //   Tastatur-Modus:   Taste O setzt die Achse auf den Punkt in Bildmitte, erneut O beendet.
 // Die Kamerahöhe bleibt während des Orbits unverändert (Kreisbahn in der Horizontalen),
 // das Neigen (hoch/runter schauen) bleibt frei.
+// Bewegen bleibt aktiv, bezogen auf die Achse: links/rechts (A/D, Joystick) = um die Achse kreisen,
+// vor/zurück (W/S, Joystick) = näher an die Achse / weiter weg.
 
 import * as THREE from 'three';
 import { S, H } from './shared.js';
@@ -14,10 +16,14 @@ import { camera, scene } from './scene.js';
 import { controls, playing } from './controls.js';
 import { t } from './i18n.js';
 import { bindPress } from './overlay.js';
+import { keys } from './keyboard.js';
+import { fwdBar, strafeBar } from './touch-ui.js';
 
 S.orbitActive = false;
 
 const MIN_RADIUS = 0.3;                    // kleinster Abstand Kamera - Achse (horizontal)
+const MAX_RADIUS = 1000;
+const RAY_BRUTE_MAX_TRIS = 20000;         // Meshes ohne BVH nur bis zu dieser Größe anstrahlen (sonst friert das Handy ein)
 const pivot = new THREE.Vector3();         // Achse (Weltkoordinaten)
 let radius = 1;                            // horizontaler Abstand Kamera - Achse
 let lockY = 0;                             // feste Kamerahöhe (Weltkoordinaten)
@@ -32,11 +38,13 @@ ray.firstHitOnly = true;
 // ── Oberfläche (rechts, über "Collision") ────────────────────────
 const style = document.createElement('style');
 style.textContent = `
-#orbit-handle,#orbit-exit{position:fixed;right:16px;bottom:378px;z-index:30;display:none;color:#ffffff;
+html,body{overscroll-behavior:none}
+#orbit-handle,#orbit-exit{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;position:fixed;right:16px;bottom:378px;z-index:30;display:none;color:#ffffff;
   background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);font-family:inherit;cursor:pointer;touch-action:none;user-select:none}
 #orbit-handle{width:56px;height:56px;border-radius:50%;align-items:center;justify-content:center}
 #orbit-exit{width:130px;padding:8px 6px;font-size:13px;letter-spacing:0.05em;text-align:center;text-transform:uppercase;border-radius:18px;border-color:#ffcc00;color:#ffcc00}
-#orbit-ghost{position:fixed;z-index:40;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:none;pointer-events:none;
+#orbit-handle svg,#orbit-ghost svg{pointer-events:none}
+#orbit-ghost{position:fixed;left:0;top:0;z-index:40;width:56px;height:56px;border-radius:50%;will-change:transform;display:none;pointer-events:none;
   align-items:center;justify-content:center;color:#ffcc00;background:rgba(0,0,0,0.6);border:2px solid #ffcc00}
 #orbit-status{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:30;display:none;pointer-events:none;padding:6px 14px;
   border-radius:14px;background:rgba(0,0,0,0.6);color:#ffffff;font-size:13px;letter-spacing:0.03em;text-align:center;max-width:90vw}
@@ -70,10 +78,17 @@ const marker = new THREE.Group();
 // ndc: Bildschirmposition (-1..1), an der die Achse auf das Modell gesetzt wird
 function enterOrbitAt(ndcX, ndcY) {
   if (S.collisionMeshes.length === 0) { H.showToast(t('orbit.toast.nohit')); return false; }
+  // Nur Meshes mit fertigem BVH (oder kleine) anstrahlen: ein Strahl durch Millionen Dreiecke ohne BVH blockiert das Handy
+  const targets = []; let pending = 0;
+  for (const m of S.collisionMeshes) {
+    const g = m.geometry; if (!g) continue;
+    const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
+    if (g.boundsTree || tris <= RAY_BRUTE_MAX_TRIS) targets.push(m); else pending++;
+  }
   ray.setFromCamera({ x: ndcX, y: ndcY }, camera);
   ray.near = 0; ray.far = 1e5;
-  const hits = ray.intersectObjects(S.collisionMeshes, true);
-  if (!hits.length) { H.showToast(t('orbit.toast.nohit')); return false; }
+  const hits = targets.length ? ray.intersectObjects(targets, true) : [];
+  if (!hits.length) { H.showToast(t(pending ? 'orbit.toast.wait' : 'orbit.toast.nohit')); return false; }
   camera.getWorldPosition(camPos);
   const p = hits[0].point;
   const r = Math.hypot(p.x - camPos.x, p.z - camPos.z);
@@ -114,7 +129,8 @@ bindPress(exitBtn, { down: () => leaveOrbit(false) });
 // ── Achssymbol ins Bild ziehen ───────────────────────────────────
 {
   let drag = null;
-  const place = e => { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; };
+  const place = e => { ghost.style.transform = 'translate(' + (e.clientX - 28) + 'px,' + (e.clientY - 28) + 'px)'; };
+  handle.addEventListener('contextmenu', e => e.preventDefault());
   handle.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
@@ -129,7 +145,10 @@ bindPress(exitBtn, { down: () => leaveOrbit(false) });
     drag = null; ghost.style.display = 'none';
     if (cancelled) return;
     if (moved < 40) { H.showToast(t('orbit.toast.drag')); return; }
-    enterOrbitAt(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    const nx = e.clientX / window.innerWidth * 2 - 1, ny = -(e.clientY / window.innerHeight) * 2 + 1;
+    requestAnimationFrame(() => {                    // nach dem Event, nicht mitten im Pointer-Handler
+      try { enterOrbitAt(nx, ny); } catch (err) { console.warn('Orbit fehlgeschlagen', err); H.showToast(t('orbit.toast.nohit')); }
+    });
   };
   handle.addEventListener('pointerup', e => end(e, false));
   handle.addEventListener('pointercancel', e => end(e, true));
@@ -149,10 +168,23 @@ export function syncOrbitUi(show) {
 
 // ── pro Frame (nach der Bewegung) ────────────────────────────────
 let statusShown = false;
-export function updateOrbit() {
+export function updateOrbit(delta) {
   const show = S.orbitActive && playing();
   if (show !== statusShown) { statusShown = show; status.style.display = show ? 'block' : 'none'; }
   if (!S.orbitActive) return;
+
+  // Bewegen bezogen auf die Achse: links/rechts = um die Achse kreisen, vor/zurück = Abstand ändern
+  if (playing()) {
+    const fwd  = (keys.w ? 1 : 0) - (keys.s ? 1 : 0) - (Math.abs(fwdBar.v) > 0.1 ? fwdBar.v : 0);   // Joystick nach oben = negativ
+    const side = (keys.d ? 1 : 0) - (keys.a ? 1 : 0) + (Math.abs(strafeBar.v) > 0.1 ? strafeBar.v : 0);
+    const step = S.MOVE_SPEED * Math.min(delta, 0.1);
+    if (fwd)  radius = Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, radius - Math.max(-1, Math.min(1, fwd)) * step));
+    if (side) {
+      euler.setFromQuaternion(camera.quaternion);
+      euler.y += Math.max(-1, Math.min(1, side)) * step / radius;     // Bogenlänge = Weg: rechts = Kamera wandert nach rechts um die Achse
+      camera.quaternion.setFromEuler(euler);
+    }
+  }
 
   // Blickrichtung kommt von Maus/Touch. Die Kamera wird auf einer Kreisbahn in fester Höhe so versetzt,
   // dass die Achse in der Horizontalen in Bildmitte bleibt.

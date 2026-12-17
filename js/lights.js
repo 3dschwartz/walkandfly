@@ -1,10 +1,10 @@
-// lights.js - Beleuchtung, Sonne (STL), Lichter aus der GLB, IBL
+// lights.js - Beleuchtung, Sonne (STL), Kameralicht, Lichter aus der GLB, IBL
 
 import * as THREE from 'three';
 import { S, H } from './shared.js';
-import { isTouch, lightSlider, lightVal, sunBar, sunBarKnob, sunBarLabel, sunBtn, sunSlider, sunToggle, sunValue } from './dom.js';
+import { camLightBar, camLightBarKnob, camLightBarLabel, camLightBtn, camLightSlider, camLightToggle, camLightValue, camShadowToggle, isTouch, lightSlider, lightVal, sunBar, sunBarKnob, sunBarLabel, sunBtn, sunSlider, sunToggle, sunValue } from './dom.js';
 import { t } from './i18n.js';
-import { renderer, scene } from './scene.js';
+import { camera, renderer, scene } from './scene.js';
 
 // ── Beleuchtung ──────────────────────────────────────────────────
 export const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
@@ -102,6 +102,7 @@ export function updateSunUI() {
   const barOn = showTop && S.sunEnabled;
   sunBar.style.display = barOn ? 'block' : 'none';
   if (barOn) { sunBarLabel.textContent = t('sun.label', sunAzimuth); H.placeBarKnob(sunBar, sunBarKnob, sunAzimuth / 359); }
+  updateCamLightUI();
 }
 
 function setSunEnabled(on) { S.sunEnabled = on; applySun(); updateSunUI(); }
@@ -113,6 +114,90 @@ sunToggle.addEventListener('click', () => setSunEnabled(!S.sunEnabled));
 sunBtn.addEventListener('click', () => setSunEnabled(!S.sunEnabled));
 
 sunSlider.addEventListener('input', () => setSunAzimuth(parseFloat(sunSlider.value)));
+
+
+// ── Kameralicht ──────────────────────────────────────────────────
+// Punktlicht knapp über der Kamera, bewegt sich immer mit. Das Licht fällt mit der Entfernung ab
+// (decay 1, Bezugsabstand ca. 3 m, harte Reichweite 25 m) und kann Schatten werfen. Flächen, die zur
+// Kamera zeigen, werden heller, schräge dunkler - das gibt in Innenräumen Schattierung zur Orientierung.
+// Maße gehen von Metern aus. Wie die Sonne nur bei FBX / IFC / STL (Formate ohne eigene Lichter), standardmäßig aus.
+// Schatten kosten Leistung (Punktlicht = 6 Schattenkarten): am Desktop standardmäßig an, auf Touch-Geräten aus.
+const CAM_LIGHT_DECAY = 1, CAM_LIGHT_REF_DIST = 3, CAM_LIGHT_RANGE = 25, CAM_LIGHT_HEIGHT = 0.3;
+const CAM_LIGHT_BASE = Math.pow(CAM_LIGHT_REF_DIST, CAM_LIGHT_DECAY);   // ergibt bei 3 m etwa Stärke 1.0 (x Regler)
+let camLightMult = 1;     // 0.1x - 10x (Regler logarithmisch)
+
+export const camLight = new THREE.PointLight(0xffffff, CAM_LIGHT_BASE, CAM_LIGHT_RANGE, CAM_LIGHT_DECAY);
+
+camLight.visible = false;
+camLight.shadow.mapSize.set(isTouch ? 512 : 1024, isTouch ? 512 : 1024);
+camLight.shadow.camera.near = 0.1;
+camLight.shadow.camera.far = CAM_LIGHT_RANGE;
+camLight.shadow.bias = -0.001;
+camLight.shadow.normalBias = 0.03;
+scene.add(camLight);
+
+S.camLightAvailable = false;
+S.camLightEnabled = false;
+S.camShadowEnabled = !isTouch;
+
+const lastShadowPos = new THREE.Vector3(1e9, 0, 0);
+
+export function applyCamLight() {
+  const on = S.camLightAvailable && S.camLightEnabled;
+  camLight.visible = on;
+  camLight.castShadow = on && S.camShadowEnabled;
+  camLight.intensity = CAM_LIGHT_BASE * camLightMult;
+  lastShadowPos.set(1e9, 0, 0);                  // Schatten beim nächsten Frame neu berechnen
+}
+
+export function updateCamLight() {              // pro Frame: etwas über der Kamera
+  if (!camLight.visible) return;
+  camera.getWorldPosition(camLight.position);
+  camLight.position.y += CAM_LIGHT_HEIGHT;
+  // Statische Szene: Schattenkarten nur neu berechnen, wenn sich das Licht merklich bewegt hat
+  if (camLight.castShadow && camLight.position.distanceToSquared(lastShadowPos) > 0.0025) {
+    lastShadowPos.copy(camLight.position);
+    renderer.shadowMap.needsUpdate = true;
+  }
+}
+
+export function setCamLightMultiplier(m) {
+  camLightMult = Math.min(10, Math.max(0.1, m));
+  applyCamLight();
+  updateCamLightUI();
+}
+
+function setCamLightEnabled(on) { S.camLightEnabled = on; applyCamLight(); updateCamLightUI(); }
+
+function setCamShadowEnabled(on) { S.camShadowEnabled = on; applyCamLight(); updateCamLightUI(); }
+
+export function updateCamLightUI() {
+  const on = S.camLightAvailable && S.camLightEnabled;
+  camLightToggle.disabled = !S.camLightAvailable;
+  camLightSlider.disabled = !on;
+  camLightToggle.textContent = on ? t('on') : t('off');
+  camLightToggle.classList.toggle('off', !on);
+  camShadowToggle.disabled = !on;
+  camShadowToggle.textContent = S.camShadowEnabled ? t('on') : t('off');
+  camShadowToggle.classList.toggle('off', !S.camShadowEnabled);
+  camLightSlider.value = Math.log10(camLightMult);
+  camLightValue.textContent = S.camLightAvailable ? camLightMult.toFixed(2) + 'x' : t('sun.na');
+  const showTop = S.uiMode && S.touchActive && S.camLightAvailable;      // Bildschirm-Layer, links
+  camLightBtn.style.display = showTop ? 'block' : 'none';
+  camLightBtn.textContent = S.camLightEnabled ? t('cam.on') : t('cam.off');
+  camLightBtn.classList.toggle('active', S.camLightEnabled);
+  const barOn = showTop && S.camLightEnabled;
+  camLightBar.style.display = barOn ? 'block' : 'none';
+  if (barOn) { camLightBarLabel.textContent = t('cam.label', camLightMult.toFixed(2)); H.placeBarKnob(camLightBar, camLightBarKnob, (Math.log10(camLightMult) + 1) / 2); }
+}
+
+camLightToggle.addEventListener('click', () => setCamLightEnabled(!S.camLightEnabled));
+
+camShadowToggle.addEventListener('click', () => setCamShadowEnabled(!S.camShadowEnabled));
+
+camLightBtn.addEventListener('click', () => setCamLightEnabled(!S.camLightEnabled));
+
+camLightSlider.addEventListener('input', () => setCamLightMultiplier(Math.pow(10, parseFloat(camLightSlider.value))));
 
 
 // ── Lichter aus der GLB-Datei ────────────────────────────────────

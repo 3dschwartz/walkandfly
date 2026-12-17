@@ -102,9 +102,7 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
 .set-btn:disabled,input[type=range]:disabled{opacity:0.4;cursor:default}
 #sun-btn{position:fixed;left:16px;bottom:284px;z-index:30;display:none;width:88px;padding:8px 0;text-align:center;border-radius:18px;font-family:inherit;font-size:13px;letter-spacing:0.05em;text-transform:uppercase;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff;cursor:pointer}
 #sun-btn.active{border-color:#ffffff;box-shadow:0 0 0 1px #ffffff inset}
-#sun-bar{left:16px;bottom:328px;top:auto;width:150px;height:56px}
-#sun-bar .bar-label{top:-22px;bottom:auto}   /* Gradzahl oberhalb des Balkens */
-@media (max-height:520px) and (orientation:landscape){ #sun-bar{left:116px;bottom:284px} }   /* Querformat: Balken rechts neben dem Button */
+#sun-bar{left:112px;bottom:279px;top:auto;width:104px;height:44px}
 /* Level-Taste (Touch): über dem horizontalen Balken */
 #shift-up-btn,#shift-down-btn{position:fixed;left:16px;z-index:20;display:none;width:88px;height:36px;border-radius:18px;border:2px solid rgba(80,140,255,0.5);background:rgba(80,140,255,0.08);color:rgba(80,140,255,0.9);letter-spacing:0.1em;text-transform:uppercase}
 #shift-down-btn{bottom:180px}
@@ -166,3 +164,10 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
 .touch-device .desktop-only{display:none}
 .touch{-webkit-user-select:none;user-select:none}
 .touch .touch-bar,.touch #flight-updown button,.touch #level-btn,.touch #shift-up-btn,.touch #shift-down-btn,.touch #top-row button{cursor:pointer}
+
+/* Linke Spalte (von unten): Move-Balken 50, Level 128, Shift unten 180, Shift oben 240, Sonne 284, Kameralicht 334.
+   Die Balken von Sonne und Kameralicht liegen rechts neben ihrem Button (Zahl: Sonne unter, Kameralicht über dem Balken). */
+#camlight-btn{position:fixed;left:16px;bottom:334px;z-index:30;display:none;width:88px;padding:8px 0;text-align:center;border-radius:18px;font-family:inherit;font-size:13px;letter-spacing:0.05em;text-transform:uppercase;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff;cursor:pointer}
+#camlight-btn.active{border-color:#ffffff;box-shadow:0 0 0 1px #ffffff inset}
+#camlight-bar{left:112px;bottom:329px;top:auto;width:104px;height:44px}
+#camlight-bar .bar-label{top:-22px;bottom:auto}

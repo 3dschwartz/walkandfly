@@ -9,6 +9,7 @@ import { applyLensShift } from './touch-ui.js';
 import { takeScreenshot } from './tools.js';
 import { updateMovement } from './movement.js';
 import { updateOrbit } from './orbit.js';
+import { updateCamLight } from './lights.js';
 
 // ── Render-Loop (WebXR-kompatibel) ───────────────────────────────
 const clock=new THREE.Clock();
@@ -39,6 +40,7 @@ function animate(){
       updateOrbit(delta);
     }
     
+    updateCamLight();   // Kameralicht folgt der Kamera
     renderer.render(scene, camera);
     if (S.screenshotRequested) { S.screenshotRequested = false; takeScreenshot(); }
   });

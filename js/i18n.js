@@ -33,7 +33,7 @@ const STATIC_DE = {
   'Camera angle (1-50 mm)': 'Kamerawinkel (1-50 mm)', 'Arrows': 'Pfeile', 'Up / Down (Fly mode)': 'Hoch / Runter (Flugmodus)',
   'Walk / Collision': 'Gehen / Kollision', 'Buttons above the circle': 'Buttons über dem Kreis',
   'Above Level': 'Über Level', 'Shift image up / down (hold)': 'Bild nach oben / unten verschieben (halten)',
-  'Top': 'Oben', 'Drag / touch screen': 'Ziehen / Touchscreen', 'Double tap / click': 'Doppeltippen / Doppelklick', 'move': 'bewegen', 'Controls': 'Steuerung', 'Sun': 'Sonne', 'Sun angle': 'Sonnenwinkel',
+  'Top': 'Oben', 'Drag / touch screen': 'Ziehen / Touchscreen', 'Double tap / click': 'Doppeltippen / Doppelklick', 'move': 'bewegen', 'Controls': 'Steuerung', 'Sun': 'Sonne', 'Camera light': 'Kameralicht', 'Camera light strength': 'Kameralicht Stärke', 'Camera light shadows': 'Kameralicht Schatten', 'Sun angle': 'Sonnenwinkel',
   // Einstellungen
   'Brightness': 'Helligkeit', 'IBL Strength': 'IBL-Stärke', 'Eye Height': 'Augenhöhe', 'Focal Length': 'Brennweite',
   'Light Strength': 'Lichtstärke', 'Collision': 'Kollision', 'Background': 'Hintergrund',
@@ -49,6 +49,7 @@ const ROOM_DE = {
 const I18N = {
   en: {
     'mode.walk': 'Walk Mode', 'mode.fly': 'Fly Mode', 'on': 'On', 'off': 'Off', 'ui.keyboard': 'Keyboard', 'ui.screen': 'On-screen',
+    'cam.on': 'Cam On', 'cam.off': 'Cam Off', 'cam.label': x => 'cam ' + x + 'x',
     'sun.on': 'Sun On', 'sun.off': 'Sun Off', 'sun.label': x => 'sun ' + x + '°', 'sun.na': 'STL / IFC / FBX only',
     'coll.on': 'Collision On', 'coll.off': 'Collision Off', 'toast.coll.on': 'Collision on', 'toast.coll.off': 'Collision off',
     'speed.label': x => 'speed ' + x, 'speed.toast': x => 'Speed ' + x,
@@ -70,6 +71,7 @@ const I18N = {
   },
   de: {
     'mode.walk': 'Geh-Modus', 'mode.fly': 'Flug-Modus', 'on': 'An', 'off': 'Aus', 'ui.keyboard': 'Tastatur', 'ui.screen': 'Bildschirm',
+    'cam.on': 'Kam. An', 'cam.off': 'Kam. Aus', 'cam.label': x => 'Kamera ' + x + 'x',
     'sun.on': 'Sonne An', 'sun.off': 'Sonne Aus', 'sun.label': x => 'Sonne ' + x + '°', 'sun.na': 'nur STL / IFC / FBX',
     'coll.on': 'Kollision An', 'coll.off': 'Kollision Aus', 'toast.coll.on': 'Kollision an', 'toast.coll.off': 'Kollision aus',
     'speed.label': x => 'Tempo ' + x, 'speed.toast': x => 'Tempo ' + x,

@@ -24,7 +24,7 @@ function applyLook(dx, dy) {
 
 {
   const look = { id:null, x:0, y:0 };
-  const isControl = el => el.closest && el.closest('#bar-h,#bar-speed,#sun-btn,#sun-bar,#joy,#flight-updown,#level-btn,#orbit-handle,#orbit-exit,#shift-up-btn,#shift-down-btn,#coll-btn,#shot-btn,#flight-btn,#pause-btn,#overlay,#upload-screen,#loader');
+  const isControl = el => el.closest && el.closest('#bar-h,#bar-speed,#sun-btn,#sun-bar,#camlight-btn,#camlight-bar,#joy,#flight-updown,#level-btn,#orbit-handle,#orbit-exit,#shift-up-btn,#shift-down-btn,#coll-btn,#shot-btn,#flight-btn,#pause-btn,#overlay,#upload-screen,#loader');
   const taps = {};
   let lastTap = { t: 0, x: 0, y: 0 };
   document.addEventListener('pointerdown', e => {

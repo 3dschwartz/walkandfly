@@ -9,7 +9,7 @@ import { applyLensShift } from './touch-ui.js';
 import { takeScreenshot } from './tools.js';
 import { updateMovement } from './movement.js';
 import { updateOrbit } from './orbit.js';
-import { updateCamLight } from './lights.js';
+import { updateCamLight } from './camlight.js';
 
 // ── Render-Loop (WebXR-kompatibel) ───────────────────────────────
 const clock=new THREE.Clock();

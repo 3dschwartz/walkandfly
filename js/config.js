@@ -116,6 +116,6 @@ export const ROOMS = [
     bgColor: '#fefefe',
     mode: 'flying',
     speed: 10,   // Maximum der Skala 1-10
-    light: 0.01    // Minimum des Reglers
+    light: 1.0     // Stärke der Lichter aus der GLB (1.0 = Originalwert; 0.01 = Reglerminimum, dann praktisch aus)
   }
 ];

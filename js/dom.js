@@ -125,22 +125,6 @@ export const sunSlider     = document.getElementById('sun-slider');
 
 export const sunValue      = document.getElementById('sun-value');
 
-export const camLightToggle = document.getElementById('camlight-toggle');
-
-export const camLightSlider = document.getElementById('camlight-slider');
-
-export const camLightValue = document.getElementById('camlight-value');
-
-export const camLightBtn = document.getElementById('camlight-btn');
-
-export const camShadowToggle = document.getElementById('camshadow-toggle');
-
-export const camLightBar = document.getElementById('camlight-bar');
-
-export const camLightBarKnob = document.getElementById('camlight-bar-knob');
-
-export const camLightBarLabel = document.getElementById('camlight-bar-label');
-
 export const sunBtn        = document.getElementById('sun-btn');
 
 export const sunBar        = document.getElementById('sun-bar');

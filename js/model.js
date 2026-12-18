@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { S, H } from './shared.js';
 import { loaderEl, overlayEl, overlayTitle } from './dom.js';
 import { camera, renderer, scene, setFocalLength } from './scene.js';
-import { applyCamLight, applySun, collectModelLights, updateSunUI } from './lights.js';
+import { applySun, collectModelLights, updateSunUI } from './lights.js';
 import { controls, roomSpawnCenter } from './controls.js';
 import { setFlightMode } from './keyboard.js';
 import { applyLensShift } from './touch-ui.js';
@@ -127,9 +127,7 @@ function setupModel(gltf, filename, displayName) {
   collectModelLights(model);
   S.sunAvailable = !isGlb;   // Sonne nur bei Formaten ohne Lichter (FBX/IFC/STL) einschaltbar, standardmäßig aus
   S.sunEnabled = false;
-  S.camLightAvailable = !isGlb;   // Kameralicht wie die Sonne nur bei FBX/IFC/STL, standardmäßig aus
-  S.camLightEnabled = false;
-  applyCamLight();
+  H.camLightSetup(!isGlb);   // Kameralicht (camlight.js): wie die Sonne nur bei FBX/IFC/STL, standardmäßig aus
   applySun();
   updateSunUI();
 

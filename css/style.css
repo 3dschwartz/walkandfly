@@ -165,9 +165,4 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
 .touch{-webkit-user-select:none;user-select:none}
 .touch .touch-bar,.touch #flight-updown button,.touch #level-btn,.touch #shift-up-btn,.touch #shift-down-btn,.touch #top-row button{cursor:pointer}
 
-/* Linke Spalte (von unten): Move-Balken 50, Level 128, Shift unten 180, Shift oben 240, Sonne 284, Kameralicht 334.
-   Die Balken von Sonne und Kameralicht liegen rechts neben ihrem Button (Zahl: Sonne unter, Kameralicht über dem Balken). */
-#camlight-btn{position:fixed;left:16px;bottom:334px;z-index:30;display:none;width:88px;padding:8px 0;text-align:center;border-radius:18px;font-family:inherit;font-size:13px;letter-spacing:0.05em;text-transform:uppercase;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff;cursor:pointer}
-#camlight-btn.active{border-color:#ffffff;box-shadow:0 0 0 1px #ffffff inset}
-#camlight-bar{left:112px;bottom:329px;top:auto;width:104px;height:44px}
-#camlight-bar .bar-label{top:-22px;bottom:auto}
+/* Kameralicht und Orbit: Stil und Oberfläche werden von js/camlight.js bzw. js/orbit.js selbst erzeugt. */

@@ -1,10 +1,10 @@
 // touch-ui.js - Touch-Joystick, Balken, Geschwindigkeit, Lens Shift
 
 import { S, H } from './shared.js';
-import { barH, barHKnob, barSpeed, barSpeedKnob, focalBarLabel, joyEl, joyKnob, shiftLabel, speedBarLabel, speedSlider, speedVal, sunBar, camLightBar } from './dom.js';
+import { barH, barHKnob, barSpeed, barSpeedKnob, focalBarLabel, joyEl, joyKnob, shiftLabel, speedBarLabel, speedSlider, speedVal, sunBar } from './dom.js';
 import { t } from './i18n.js';
 import { FOCAL_MAX, FOCAL_MIN, camera, focalLength, renderer, setFocalLength } from './scene.js';
-import { setCamLightMultiplier, setSunAzimuth } from './lights.js';
+import { setSunAzimuth } from './lights.js';
 import { bindPress } from './overlay.js';
 import { keys } from './keyboard.js';
 
@@ -46,7 +46,7 @@ joystickHandler(joyEl, joyKnob);
 
 
 // ── Balken-Regler: bleiben an der eingestellten Stelle ───────────
-function barSlider(el, onFraction) {
+export function barSlider(el, onFraction) {
   let id = null;
   const fromPointer = x => {
     const r = el.getBoundingClientRect();
@@ -91,8 +91,6 @@ function syncSpeedBar() {
 
 // Sonnenwinkel (oben links, nur bei STL mit eingeschalteter Sonne)
 barSlider(sunBar, f => setSunAzimuth(f * 359));
-
-barSlider(camLightBar, f => setCamLightMultiplier(Math.pow(10, f * 2 - 1)));
 
 
 // Kamerawinkel = Brennweite (links, dauerhaft sichtbar): FOCAL_MIN ... FOCAL_MAX mm

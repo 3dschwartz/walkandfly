@@ -17,6 +17,7 @@ import './touch-ui.js';
 import './tools.js';
 import './look.js';
 import './orbit.js';
+import './camlight.js';
 import './rooms.js';
 import './importers.js';
 import './model.js';

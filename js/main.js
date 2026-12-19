@@ -18,6 +18,7 @@ import './tools.js';
 import './look.js';
 import './orbit.js';
 import './camlight.js';
+import './recorder.js';
 import './rooms.js';
 import './importers.js';
 import './model.js';

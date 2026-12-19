@@ -32,6 +32,7 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 | `look.js` | Blick per Touch (`applyLook`), Level-Taste, Shift-Tasten |
 | `orbit.js` | **Eigenständig:** Orbit um eine ins Bild gezogene Achse |
 | `camlight.js` | **Eigenständig:** Kameralicht (Abfall, Schatten, Regler) |
+| `recorder.js` | **Eigenständig:** Screenrecording (Rec-Knopf, Taste `V`, WebM/MP4) |
 | `rooms.js` | Raumkarten, Drag & Drop, GLB per URL, Prompt-Kopieren |
 | `importers.js` | Import: GLB aus Datei, FBX, IFC, STL, Auto-Verschiebung |
 | `model.js` | Startkamera, BVH-Aufbau, `setupModel()` (Kamera/Licht-Regel, Rücksetzen) |
@@ -89,6 +90,7 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 | `sunAvailable`, `sunEnabled` | Sonne verfügbar (FBX/IFC/STL) / an |
 | `camLightAvailable`, `camLightEnabled`, `camShadowEnabled` | Kameralicht verfügbar / an / mit Schatten |
 | `orbitActive` | Orbit-Modus aktiv |
+| `recording` | Screenrecording läuft (Screenshots ändern dann die Canvas-Größe nicht) |
 | `currentBgColor` | Hintergrundfarbe |
 | `needsVRHeightCalibration` | VR-Höhe muss noch kalibriert werden |
 | `screenshotRequested` | Screenshot im nächsten Frame nach dem Rendern |
@@ -100,11 +102,12 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 - **Orbit:** Achssymbol ins Bild ziehen (Bildschirm-Layer) oder `O` (Tastatur-Modus, Achse in Bildmitte). Kamerahöhe bleibt konstant; A/D oder Joystick seitlich = um die Achse kreisen, W/S oder Joystick vor/zurück = Abstand. Wischen ist im Orbit umgekehrt (`look.js`). Keine Kollision im Orbit.
 - **Kameralicht:** Punktlicht 0,3 m über der Kamera, decay 1, Reichweite 25 m, Schatten am Desktop an, auf Touch aus. Schattenkarten werden nur bei merklicher Bewegung neu berechnet.
 - **Linke Spalte im Bildschirm-Layer** (bottom in px): Move-Balken 50, Level 128, Shift unten 180, Shift oben 240, Sonne 284, Kameralicht 334. Die Balken von Sonne und Kameralicht liegen rechts neben ihrem Button. Rechte Seite: Joystick, Speed, Walk/Collision-Buttons.
+- **Screenrecording:** Nur das Kamerabild (WebGL-Canvas), ohne Ton und ohne Bedienelemente, per `MediaRecorder`. Öffnen des Overlays (ESC) beendet und speichert die Aufnahme. Screenshots während der Aufnahme nutzen die aktuelle Canvas-Größe.
 - **Raycast-Schutz:** Strahlen gegen Meshes ohne fertigen BVH nur bis 20.000 Dreiecke (sonst friert das Handy ein), siehe `orbit.js`.
 
 ## Tasten und Gesten
 
-Desktop: `W A S D` bewegen, `Tab` Walk/Fly, `Space`/`Alt` hoch/runter (Fly), `E`/`R` schneller/langsamer, `T`/`G` Bild nach oben/unten, `C` Kollision, `P` Screenshot, `Q` Horizont ausrichten, `O` Orbit, Doppelklick = zum Punkt, `Esc` Pause.
+Desktop: `W A S D` bewegen, `Tab` Walk/Fly, `Space`/`Alt` hoch/runter (Fly), `E`/`R` schneller/langsamer, `T`/`G` Bild nach oben/unten, `C` Kollision, `P` Screenshot, `V` Aufnahme start/stopp, `Q` Horizont ausrichten, `O` Orbit, Doppelklick = zum Punkt, `Esc` Pause.
 Touch: Joystick rechts (bewegen), Balken links (Brennweite 1-50 mm), Wischen = umschauen, Doppeltipp = zum Punkt, Achssymbol = Orbit.
 
 ## Aufgabenkarte: welche Dateien bei welcher Änderung?
@@ -123,6 +126,7 @@ Touch: Joystick rechts (bewegen), Balken links (Brennweite 1-50 mm), Wischen = u
 | Sprache und Texte | `i18n.js` |
 | VR | `vr.js`, `vr-debug.js`, `scene.js` |
 | Screenshot, Toast, Kollisions-Schalter | `tools.js` |
+| Screenrecording | `recorder.js` |
 
 ## Neue Funktion als eigenständiges Modul anlegen
 

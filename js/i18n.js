@@ -24,6 +24,7 @@ const STATIC_DE = {
   'Move': 'Bewegen', 'Walk / Fly': 'Gehen / Fliegen', 'Up / Down (Fly)': 'Hoch / Runter (Fliegen)',
   'Faster / Slower': 'Schneller / Langsamer', 'Shift image up / down': 'Bild nach oben / unten verschieben',
   'Collision on / off': 'Kollision an / aus', 'Level horizon': 'Horizont ausrichten',
+  'Screen recording start / stop': 'Bildschirmaufnahme starten / beenden',
   'Orbit around the point in the image center (O again = end)': 'Um den Punkt in Bildmitte kreisen (O erneut = beenden)',
   'Drag into the image: camera circles that point (switch to end)': 'Ins Bild ziehen: Kamera kreist um diesen Punkt (Schalter beendet)',
   'Go to point': 'Zum Punkt fahren', 'Mouse': 'Maus', 'Double click': 'Doppelklick',

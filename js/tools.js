@@ -41,7 +41,7 @@ export function takeScreenshot() {
   if (renderer.xr.isPresenting) return;
   const w = window.innerWidth, h = window.innerHeight;
   const dpr = renderer.getPixelRatio();
-  const target = Math.max(dpr, Math.min(2, 6000 / Math.max(w, h)));
+  const target = S.recording ? dpr : Math.max(dpr, Math.min(2, 6000 / Math.max(w, h)));   // während einer Aufnahme Canvas-Größe nicht ändern
   const changed = Math.abs(target - dpr) > 1e-3;
   if (changed) renderer.setPixelRatio(target);
   renderer.render(scene, camera);
@@ -64,7 +64,7 @@ shotSettingBtn.addEventListener('click', requestScreenshot);
 shotBtn.addEventListener('click', requestScreenshot);
 
 
-function showToast(text) {
+export function showToast(text) {
   speedToast.textContent = text;
   speedToast.style.display = 'block';
   clearTimeout(speedToastTimer);

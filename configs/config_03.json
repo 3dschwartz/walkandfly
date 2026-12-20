@@ -1,0 +1,11 @@
+{
+  "category": "3D Scan",
+  "name": "Scatepark",
+  "file": "example_03.glb",
+  "brightness": 4,
+  "ibl": 0.1,
+  "eyeHeight": 1.2,
+  "bgColor": "#ffffff",
+  "mode": "walking",
+  "startView": "origin"
+}

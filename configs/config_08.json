@@ -1,0 +1,12 @@
+{
+  "category": "3D Konstruction",
+  "name": "large hall",
+  "file": "example_08.glb",
+  "brightness": 3,
+  "ibl": 0.3,
+  "eyeHeight": 1.2,
+  "bgColor": "#fefefe",
+  "mode": "walking",
+  "startView": "origin",
+  "speed": 2
+}

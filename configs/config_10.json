@@ -1,0 +1,12 @@
+{
+  "category": "3D Konstruction",
+  "name": "old airship hangar",
+  "file": "example_10.glb",
+  "brightness": 3,
+  "ibl": 0.3,
+  "eyeHeight": 1.2,
+  "bgColor": "#fefefe",
+  "mode": "flying",
+  "speed": 10,
+  "light": 1
+}

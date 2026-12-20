@@ -1,0 +1,11 @@
+{
+  "category": "3D Scan",
+  "name": "Stairwell",
+  "file": "example_02.glb",
+  "brightness": 2.5,
+  "ibl": 0.5,
+  "eyeHeight": 1.2,
+  "bgColor": "#ffffff",
+  "mode": "walking",
+  "startView": "origin"
+}

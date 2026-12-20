@@ -1,0 +1,11 @@
+{
+  "category": "3D Scan",
+  "name": "Tunnel",
+  "file": "example_01.glb",
+  "brightness": 3,
+  "ibl": 0.2,
+  "eyeHeight": 1.2,
+  "bgColor": "#ffffff",
+  "mode": "walking",
+  "startView": "origin"
+}

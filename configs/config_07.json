@@ -1,0 +1,9 @@
+{
+  "category": "3D Konstruction",
+  "name": "old appartement",
+  "file": "example_07.glb",
+  "brightness": 2.5,
+  "ibl": 0.5,
+  "eyeHeight": 1.2,
+  "bgColor": "#fefefe"
+}

@@ -65,6 +65,8 @@ const I18N = {
     'orbit.toast.near': 'Too close to the axis', 'orbit.toast.drag': 'Drag the symbol into the image',
     'orbit.status.key': 'Orbit active: A/D circle, W/S distance, mouse turns, O = end', 'orbit.status.touch': 'Orbit active: joystick circles / distance, swipe turns',
     'orbit.toast.wait': 'Model is still being prepared, try again in a moment',
+    'projects.loading': 'Loading projects ...', 'projects.error': 'Projects could not be loaded (configs/projects.json). Open the page via a web server or GitHub Pages.',
+    'projects.partial': n => n + ' project config file(s) could not be read (F12 for details)',
     'title.skyUp': 'Shift Y: more sky', 'title.skyDown': 'Shift Y: more ground',
     'prompt.ext': 'Make the materials and surfaces in the scene appear more realistic, without altering the framing, the camera position, the perspective, or the composition of the image. The existing arrangement of all elements must remain unchanged. Everything should look brand new. Add a natural green horizon and a clear blue sky with a few small, white clouds. Do not add any new boundaries, paths or roads. The foreground surfaces should consist of a light, fine gravel surface.',
     'prompt.int': 'Make the materials and surfaces in the scene appear more realistic, without altering the framing, the camera position, the perspective, or the composition of the image. The existing arrangement of all elements must remain unchanged. Everything should look brand new. Add some incoming sunlight. Option: Add a person who is talking on the phone.'
@@ -86,6 +88,8 @@ const I18N = {
     'orbit.toast.near': 'Zu nah an der Achse', 'orbit.toast.drag': 'Symbol ins Bild ziehen',
     'orbit.status.key': 'Orbit aktiv: A/D kreisen, W/S Abstand, Maus dreht, O = beenden', 'orbit.status.touch': 'Orbit aktiv: Joystick kreist / Abstand, Wischen dreht',
     'orbit.toast.wait': 'Modell wird noch vorbereitet, gleich nochmal versuchen',
+    'projects.loading': 'Projekte werden geladen ...', 'projects.error': 'Projekte konnten nicht geladen werden (configs/projects.json). Seite über einen Webserver oder GitHub Pages öffnen.',
+    'projects.partial': n => n + ' Projekt-Konfiguration(en) nicht lesbar (Details mit F12)',
     'title.skyUp': 'Shift Y: mehr Himmel', 'title.skyDown': 'Shift Y: mehr Boden',
     'prompt.ext': 'Lasse die Materialien und Oberflächen in der Szene realistischer wirken, ohne den Bildausschnitt, die Kameraposition, die Perspektive oder die Bildkomposition zu verändern. Die bestehende Anordnung aller Elemente muss unverändert bleiben. Alles soll neuwertig erscheinen. Ergänze einen natürlichen grünen Horizont sowie einen klaren blauen Himmel mit einigen kleinen, weißen Wolken. Füge keine neuen Begrenzungen, Wege oder Straßen hinzu. Die vorderen Flächen sollen aus einer hellen, feinen Schotterfläche bestehen.',
     'prompt.int': 'Lasse die Materialien und Oberflächen in der Szene realistischer wirken, ohne den Bildausschnitt, die Kameraposition, die Perspektive oder die Bildkomposition zu verändern. Die bestehende Anordnung aller Elemente muss unverändert bleiben. Alles soll neuwertig erscheinen. Ergänze etwas einfallendes Sonnenlicht. Option: Füge eine Person hinzu, die telefoniert.'

@@ -1,0 +1,11 @@
+{
+  "category": "3D Scan",
+  "name": "Basement",
+  "file": "example_04.glb",
+  "brightness": 1.8,
+  "ibl": 1,
+  "eyeHeight": 1.2,
+  "bgColor": "#7a7a7a",
+  "mode": "walking",
+  "startView": "origin"
+}

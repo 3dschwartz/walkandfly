@@ -1,0 +1,11 @@
+{
+  "category": "3D Scan",
+  "name": "Driveway",
+  "file": "example_05.glb",
+  "brightness": 3.5,
+  "ibl": 0.3,
+  "eyeHeight": 1.2,
+  "bgColor": "#ffffff",
+  "mode": "walking",
+  "startView": "origin"
+}

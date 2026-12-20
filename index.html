@@ -63,34 +63,6 @@
 
 <div id="overlay" class="hidden">
   <h2 id="overlay-title" data-dyn>walk and fly</h2>
-  <div class="controls-hint" id="desktop-hint">
-    <span class="key">W A S D</span><span>Move</span>
-    <span class="key">TAB</span><span>Walk / Fly</span>
-    <span class="key">Space / Alt</span><span>Up / Down (Fly)</span>
-    <span class="key">E / R</span><span>Faster / Slower</span>
-    <span class="key">T / G</span><span>Shift image up / down</span>
-    <span class="key">C</span><span>Collision on / off</span>
-    <span class="key">P</span><span>Screenshot</span>
-    <span class="key">V</span><span>Screen recording start / stop</span>
-    <span class="key">Q</span><span>Level horizon</span>
-    <span class="key">O</span><span>Orbit around the point in the image center (O again = end)</span>
-    <span class="key">Mouse</span><span>Look around</span>
-    <span class="key">Double click</span><span>Go to point</span>
-    <span class="key">ESC</span><span>Pause</span>
-  </div>
-  <div class="controls-hint" id="touch-hint" style="display:none">
-    <span class="key">Right circle</span><span>Move (forward / back / sideways)</span>
-    <span class="key">Under the circle</span><span>Speed</span>
-    <span class="key">Left bar</span><span>Camera angle (1-50 mm)</span>
-    <span class="key">Arrows</span><span>Up / Down (Fly mode)</span>
-    <span class="key">Level</span><span>Level horizon</span>
-    <span class="key">Walk / Collision</span><span>Buttons above the circle</span>
-    <span class="key">Axis</span><span>Drag into the image: camera circles that point (switch to end)</span>
-    <span class="key">Above Level</span><span>Shift image up / down (hold)</span>
-    <span class="key">Top</span><span>FPS, Screenshot, Rec, ESC</span>
-    <span class="key">Drag / touch screen</span><span>Look around</span>
-    <span class="key">Double tap / click</span><span>Go to point</span>
-  </div>
   <div class="divider"></div>
   <div class="settings-grid">
     <label for="brightness-slider">Brightness</label>
@@ -151,6 +123,40 @@
 <div id="crosshair"></div>
 <canvas id="canvas"></canvas>
 <div id="esc-hint">ESC - Pause</div>
+
+<!-- Navigations-Erläuterung als Popup im Viewport (Knopf "?" oben, Taste H); Inhalt und Verhalten: js/help.js -->
+<div id="help-popup" style="display:none">
+  <div class="help-head"><span id="help-title" data-dyn>Navigation</span><button type="button" id="help-close" aria-label="Close">&#10005;</button></div>
+  <div class="controls-hint" id="desktop-hint">
+    <span class="key">W A S D</span><span>Move</span>
+    <span class="key">TAB</span><span>Walk / Fly</span>
+    <span class="key">Space / Alt</span><span>Up / Down (Fly)</span>
+    <span class="key">E / R</span><span>Faster / Slower</span>
+    <span class="key">T / G</span><span>Shift image up / down</span>
+    <span class="key">C</span><span>Collision on / off</span>
+    <span class="key">P</span><span>Screenshot</span>
+    <span class="key">V</span><span>Screen recording start / stop</span>
+    <span class="key">Q</span><span>Level horizon</span>
+    <span class="key">O</span><span>Orbit around the point in the image center (O again = end)</span>
+    <span class="key">Mouse</span><span>Look around</span>
+    <span class="key">Double click</span><span>Go to point</span>
+    <span class="key">ESC</span><span>Pause</span>
+  </div>
+  <div class="controls-hint" id="touch-hint" style="display:none">
+    <span class="key">Right circle</span><span>Move (forward / back / sideways)</span>
+    <span class="key">Under the circle</span><span>Speed</span>
+    <span class="key">Left bar</span><span>Camera angle (1-50 mm)</span>
+    <span class="key">Arrows</span><span>Up / Down (Fly mode)</span>
+    <span class="key">Level</span><span>Level horizon</span>
+    <span class="key">Walk / Collision</span><span>Buttons above the circle</span>
+    <span class="key">Axis</span><span>Drag into the image: camera circles that point (switch to end)</span>
+    <span class="key">Above Level</span><span>Shift image up / down (hold)</span>
+    <span class="key">Top</span><span>FPS, Screenshot, Rec, ESC</span>
+    <span class="key">Drag / touch screen</span><span>Look around</span>
+    <span class="key">Double tap / click</span><span>Go to point</span>
+  </div>
+  <div class="help-foot" id="help-foot" data-dyn></div>
+</div>
 
 <!-- Touch-Steuerung: links Kamerawinkel-Balken, rechts Joystick mit Geschwindigkeits-Balken darunter, Pfeile in der Mitte -->
 <div id="bar-h" class="touch-bar" style="display:none">

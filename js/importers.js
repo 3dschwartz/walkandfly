@@ -184,6 +184,7 @@ function loadGLBFromFile(file) {
   // Kein Voreinstellungs-Objekt für eigene Dateien - Standardwerte setzen
   setFlightMode(false);
   setSpeedMultiplier(1.0);
+  S.currentRoom = null;   // lokal geladene Datei: keine Projekt-Config
   setLightMultiplier(1.0);
   const reader=new FileReader();
   reader.onprogress=e=>{ if(e.lengthComputable){ const p=(e.loaded/e.total)*50; progressBar.style.width=p.toFixed(0)+'%'; } };

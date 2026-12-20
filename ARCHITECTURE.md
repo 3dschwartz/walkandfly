@@ -13,7 +13,7 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 
 | Modul | Inhalt |
 |---|---|
-| `config.js` | Beispielräume (`ROOMS`) mit Voreinstellungen (z. B. `startView`) |
+| `config.js` | Projektliste: lädt `configs/projects.json` und die `config_NN.json` (`ROOMS`, `loadProjects()`) |
 | `shared.js` | `S` (gemeinsamer Zustand) und `H` (Hooks), ohne Abhängigkeiten |
 | `dom.js` | Geräteerkennung (`isTouch`) und alle DOM-Referenzen der festen HTML-Elemente |
 | `i18n.js` | Sprache EN/DE: `t()`, `registerTexts()`, `STATIC_DE`, `applyLanguage()` |
@@ -33,6 +33,8 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 | `orbit.js` | **Eigenständig:** Orbit um eine ins Bild gezogene Achse |
 | `camlight.js` | **Eigenständig:** Kameralicht (Abfall, Schatten, Regler) |
 | `recorder.js` | **Eigenständig:** Screenrecording (Rec-Knopf, Taste `V`, WebM/MP4) |
+| `help.js` | **Eigenständig:** Navigations-Erläuterung als Popup im Viewport (Knopf `?`, Taste `H`) |
+| `adminconfig.js` | **Eigenständig:** nur mit `?admin`: aktuelle Einstellungen als config-Datei speichern/kopieren |
 | `rooms.js` | Raumkarten, Drag & Drop, GLB per URL, Prompt-Kopieren |
 | `importers.js` | Import: GLB aus Datei, FBX, IFC, STL, Auto-Verschiebung |
 | `model.js` | Startkamera, BVH-Aufbau, `setupModel()` (Kamera/Licht-Regel, Rücksetzen) |
@@ -82,6 +84,7 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 | `FLOOR_SEARCH` | Suchweite des Boden-Strahls (aus der Modellhöhe) |
 | `TELEPORT_MAX_DIST` | maximale VR-Teleportweite |
 | `collisionEnabled`, `collisionMeshes` | Kollision an/aus, Meshes mit BVH für Kollision und Strahlen |
+| `currentRoom` | Config des geöffneten Listen-Projekts (`null` bei lokal geladener Datei) |
 | `currentModel`, `mixer`, `animRunning` | geladenes Modell, Animations-Mixer, Loop läuft |
 | `lastFloorY` | letzte Bodenhöhe |
 | `autoTravel` | laufende Auto-Fahrt (Doppelklick) oder `null` |
@@ -96,6 +99,32 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 | `screenshotRequested` | Screenshot im nächsten Frame nach dem Rendern |
 | `pendingStartView` | Startansicht aus `ROOMS` (`'origin'` = Nullpunkt) |
 
+## Projekte und Konfiguration (`configs/`)
+
+Jedes Projekt hat eine eigene Datei `configs/config_NN.json` (zu `example_NN.glb`). `configs/projects.json` listet die Dateinamen in Anzeigereihenfolge.
+Beim Start wird zuerst die Projektliste mit den Karten angezeigt, nach Klick auf ein Projekt werden dessen Werte in die Regler des Overlays eingetragen (wie bisher).
+
+**Neues Projekt:** GLB hochladen, `configs/config_NN.json` anlegen (am einfachsten eine bestehende kopieren) und den Dateinamen in `configs/projects.json` eintragen.
+**Ändern:** die JSON-Datei auf GitHub bearbeiten (Stift-Symbol). Bei Cache-Problemen Strg+F5.
+**Admin-Komfort:** Seite mit `?admin` öffnen, Projekt wählen, Regler einstellen, im Overlay unten „Datei speichern“ oder „JSON kopieren“, Inhalt in die config-Datei auf GitHub einfügen. Das ist kein Passwortschutz, nur eine Hilfe.
+
+| Schlüssel | Bedeutung | Standard |
+|---|---|---|
+| `category` | `"3D Scan"` oder `"3D Konstruction"` (Gruppe/Reihenfolge der Karten) | `3D Scan` |
+| `name` | Anzeigename der Karte | Dateiname |
+| `file` | GLB-Datei (Pfad relativ zur `index.html`) | Pflicht |
+| `brightness` | Helligkeit 0,5 bis 8 | 3.0 |
+| `ibl` | IBL-Stärke 0 bis 3 | 0.3 |
+| `eyeHeight` | Augenhöhe in m, 0,5 bis 2,5 | 1.2 |
+| `bgColor` | Hintergrundfarbe `#rrggbb` | `#fefefe` |
+| `mode` | `"walking"` oder `"flying"` beim Start | `walking` |
+| `startView` | `"origin"` = Start am Nullpunkt (gilt nur, wenn die GLB keine Kamera enthält) | Ansicht von außen |
+| `speed` | Geschwindigkeit, Skala 1 bis 10 | 1 |
+| `light` | Stärke der GLB-Lichter, 1.0 = Originalwert (0.01 = Reglerminimum, praktisch aus) | 1.0 |
+
+Fehlende oder ungültige Werte werden durch die Standardwerte ersetzt (Warnung in der Konsole, F12). Nicht lesbare Dateien werden übersprungen.
+Die Seite braucht einen Webserver (GitHub Pages oder `start-server.bat`), weil die Konfiguration per `fetch` geladen wird.
+
 ## Verhalten, das bewusst so ist
 
 - **Kamera und Licht:** Nur bei **GLB** werden Kamera und Lichter aus der Datei übernommen (GLB-Kamera gilt auch bei `startView: 'origin'`). Bei FBX/IFC/STL werden beide aus dem Modell entfernt (`model.js`). Dort sind Sonne und Kameralicht einschaltbar (standardmäßig aus).
@@ -107,7 +136,7 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 
 ## Tasten und Gesten
 
-Desktop: `W A S D` bewegen, `Tab` Walk/Fly, `Space`/`Alt` hoch/runter (Fly), `E`/`R` schneller/langsamer, `T`/`G` Bild nach oben/unten, `C` Kollision, `P` Screenshot, `V` Aufnahme start/stopp, `Q` Horizont ausrichten, `O` Orbit, Doppelklick = zum Punkt, `Esc` Pause.
+Desktop: `W A S D` bewegen, `Tab` Walk/Fly, `Space`/`Alt` hoch/runter (Fly), `E`/`R` schneller/langsamer, `T`/`G` Bild nach oben/unten, `C` Kollision, `P` Screenshot, `V` Aufnahme start/stopp, `H` Navigationshilfe, `Q` Horizont ausrichten, `O` Orbit, Doppelklick = zum Punkt, `Esc` Pause.
 Touch: Joystick rechts (bewegen), Balken links (Brennweite 1-50 mm), Wischen = umschauen, Doppeltipp = zum Punkt, Achssymbol = Orbit.
 
 ## Aufgabenkarte: welche Dateien bei welcher Änderung?
@@ -118,7 +147,10 @@ Touch: Joystick rechts (bewegen), Balken links (Brennweite 1-50 mm), Wischen = u
 | Orbit | `orbit.js` (Blickrichtung im Orbit: `look.js`, Bewegungssperre: `movement.js`) |
 | Sonne, Grundlicht, IBL | `lights.js` (UI-Zeilen: `index.html`, `dom.js`, Texte: `i18n.js`) |
 | Welche Kamera/Lichter aus einer Datei gelten | `model.js` (`setupModel`) |
-| Beispielräume, Startansicht | `config.js`, `rooms.js` |
+| Projekt-Voreinstellungen, Startansicht | `configs/config_NN.json` (kein Code nötig) |
+| Projektliste laden, Raumkarten | `config.js`, `rooms.js` |
+| Navigations-Popup (Inhalt, Aussehen) | `index.html` (`#help-popup`), `help.js` |
+| Admin-Export der Einstellungen | `adminconfig.js` |
 | Import-Formate (FBX, IFC, STL, GLB) | `importers.js` |
 | Gehen, Fliegen, Kollision, Boden | `movement.js`, `keyboard.js`, `controls.js` |
 | Touch-Bedienung (Joystick, Balken, Blick) | `touch-ui.js`, `look.js`, `css/style.css` |
@@ -136,7 +168,7 @@ Vorlage: `camlight.js` (Licht + UI in Einstellungen und Bildschirm-Layer) oder `
 2. Am Ende anbieten, was frühere Module brauchen: `Object.assign(H, { ... })`.
 3. In `main.js` importieren (hinter den Modulen, von denen es abhängt).
 4. Nur die nötigen Haken in bestehenden Modulen setzen (typisch: `loop.js` pro Frame, `model.js` beim Modellwechsel, `overlay.js` beim Zeigen/Verbergen, `look.js` falls das Element Touch-Eingaben nicht als Blick werten soll: Selektor in `isControl`).
-5. Hinweiszeile für Tasten/Gesten in `index.html` ergänzen (und `STATIC_DE` in `i18n.js`).
+5. Hinweiszeile für Tasten/Gesten im Popup `#help-popup` in `index.html` ergänzen (und `STATIC_DE` in `i18n.js`).
 
 ## Arbeiten mit Claude (Tokens sparen)
 

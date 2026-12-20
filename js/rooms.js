@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { S, H } from './shared.js';
-import { ROOMS } from './config.js';
+import { ROOMS, loadProjects } from './config.js';
 import { bSlider, bVal, bgColor, dropZone, fileInput, hSlider, hVal, iblStrVal, iblStrength, loaderEl, progressBar, roomGrid, statusText, uploadScreen } from './dom.js';
 import { roomCategory, roomName, t } from './i18n.js';
 import { renderer, scene } from './scene.js';
@@ -36,8 +36,11 @@ setupCopyButton('copy-int-btn', 'prompt.int');
 
 
 // ── Räume dynamisch generieren ───────────────────────────────────
+let projectsState = 'loading';     // 'loading' | 'ok' | 'error'
+
 function buildRoomCards() {
   roomGrid.innerHTML = '';
+  if (!ROOMS.length) { roomGrid.textContent = t(projectsState === 'error' ? 'projects.error' : 'projects.loading'); return; }
   const rank = i => ROOMS[i].category === '3D Konstruction' ? 0 : 1;      // Konstruktionen zuerst, dann Scans
   const order = ROOMS.map((r, i) => i).sort((a, b) => rank(a) - rank(b));   // stabil: Reihenfolge innerhalb bleibt
   order.forEach(index => {
@@ -55,12 +58,23 @@ function buildRoomCards() {
   });
 }
 
+// Projekte aus configs/ laden (config_NN.json), danach die Karten aufbauen
 buildRoomCards();
+loadProjects().then(failed => {
+  projectsState = 'ok';
+  buildRoomCards();
+  if (failed.length) H.showToast(t('projects.partial', failed.length));
+}).catch(err => {
+  console.error(err);
+  projectsState = 'error';
+  buildRoomCards();
+});
 
 
 // ── Raum laden mit Voreinstellungen ──────────────────────────────
 function loadRoomByIndex(index) {
   const config = ROOMS[index];
+  S.currentRoom = config;        // für den Admin-Export (adminconfig.js)
   
   S.EYE_HEIGHT = config.eyeHeight;
   hSlider.value = config.eyeHeight;

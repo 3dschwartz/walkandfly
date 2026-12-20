@@ -1,0 +1,11 @@
+{
+  "category": "3D Konstruction",
+  "name": "Glass Palace",
+  "file": "example_09.glb",
+  "brightness": 3.5,
+  "ibl": 0.4,
+  "eyeHeight": 1.2,
+  "bgColor": "#f0f0f0",
+  "mode": "flying",
+  "speed": 10
+}

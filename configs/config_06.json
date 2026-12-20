@@ -1,0 +1,11 @@
+{
+  "category": "3D Scan",
+  "name": "Technical building",
+  "file": "example_06.glb",
+  "brightness": 2,
+  "ibl": 1,
+  "eyeHeight": 1.2,
+  "bgColor": "#fefefe",
+  "mode": "walking",
+  "startView": "origin"
+}

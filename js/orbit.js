@@ -12,7 +12,7 @@
 
 import * as THREE from 'three';
 import { S, H } from './shared.js';
-import { camera, scene } from './scene.js';
+import { camera, scene, toNdc } from './scene.js';
 import { controls, playing } from './controls.js';
 import { t } from './i18n.js';
 import { bindPress } from './overlay.js';
@@ -145,9 +145,10 @@ bindPress(exitBtn, { down: () => leaveOrbit(false) });
     drag = null; ghost.style.display = 'none';
     if (cancelled) return;
     if (moved < 40) { H.showToast(t('orbit.toast.drag')); return; }
-    const nx = e.clientX / window.innerWidth * 2 - 1, ny = -(e.clientY / window.innerHeight) * 2 + 1;
+    const ndc = toNdc(e.clientX, e.clientY);
+    if (!ndc) return;                                // außerhalb der Bildfläche abgelegt
     requestAnimationFrame(() => {                    // nach dem Event, nicht mitten im Pointer-Handler
-      try { enterOrbitAt(nx, ny); } catch (err) { console.warn('Orbit fehlgeschlagen', err); H.showToast(t('orbit.toast.nohit')); }
+      try { enterOrbitAt(ndc.x, ndc.y); } catch (err) { console.warn('Orbit fehlgeschlagen', err); H.showToast(t('orbit.toast.nohit')); }
     });
   };
   handle.addEventListener('pointerup', e => end(e, false));

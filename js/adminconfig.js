@@ -5,7 +5,7 @@
 // (lädt config_NN.json herunter) oder "Config kopieren" und den Inhalt auf GitHub in configs/config_NN.json ersetzen.
 // Das ist nur eine Komfortfunktion und kein Schutz: Änderungen am Repo kann ohnehin nur jemand mit GitHub-Zugang machen.
 
-import { S } from './shared.js';
+import { S, H } from './shared.js';
 import { bSlider, bgColor, hSlider, iblStrength, speedSlider } from './dom.js';
 import { registerTexts, t } from './i18n.js';
 import { showToast } from './tools.js';
@@ -25,7 +25,7 @@ registerTexts({
 });
 
 if (new URLSearchParams(location.search).has('admin')) {
-  const ORDER = ['category', 'name', 'file', 'brightness', 'ibl', 'eyeHeight', 'bgColor', 'mode', 'startView', 'speed', 'light'];
+  const ORDER = ['category', 'name', 'file', 'brightness', 'ibl', 'eyeHeight', 'bgColor', 'mode', 'startView', 'speed', 'light', 'waypoints'];
   const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
 
   // Ausgangs-Config des Projekts + aktuelle Werte der Regler
@@ -38,6 +38,8 @@ if (new URLSearchParams(location.search).has('admin')) {
       eyeHeight: r2(parseFloat(hSlider.value)), bgColor: bgColor.value,
       mode: S.flightMode ? 'flying' : 'walking', speed: r1(parseFloat(speedSlider.value)), light: r2(S.lightMultiplier),
     };
+    const wps = H.wpGet ? H.wpGet() : [];
+    if (wps.length) merged.waypoints = wps; else delete merged.waypoints;   // Wegpunkte des Projekts (K im Viewer) mitspeichern
     const out = {};
     for (const k of ORDER) if (merged[k] !== undefined) out[k] = merged[k];
     for (const k of Object.keys(base)) if (!(k in out) && k !== 'configFile') out[k] = base[k];   // unbekannte Schlüssel behalten

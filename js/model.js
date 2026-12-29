@@ -112,6 +112,7 @@ function buildBVHProgressively(meshes) {
 
 function setupModel(gltf, filename, displayName) {
   H.orbitReset();
+  H.wpLoad(filename, S.currentRoom && S.currentRoom.waypoints);   // Wegpunkte dieses Projekts laden
   if (S.currentModel) scene.remove(S.currentModel);
   S.collisionMeshes=[];
   const model=S.currentModel=gltf.scene;

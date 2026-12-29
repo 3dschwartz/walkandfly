@@ -111,6 +111,31 @@ export let focalLength = 16;
 
 export function applyFocalLength() { camera.setFocalLength(focalLength); }
 
+// ── Viewport (Bildfläche) ────────────────────────────────────────
+// Vollbild oder ein fest gewähltes Seitenverhältnis (1:1, 16:9, Schalter oben): Die Bildfläche wird dann
+// größtmöglich und zentriert ins Fenster gesetzt, der Rest bleibt schwarz. Alle Bildschirmkoordinaten
+// (Doppelklick, Orbit-Symbol, Lens Shift) beziehen sich auf diese Fläche, nicht auf das Fenster.
+export const viewport = { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight, ratio: 0 };   // ratio 0 = Vollbild
+
+export function layoutViewport() {
+  const W = window.innerWidth, Hh = window.innerHeight, r = viewport.ratio;
+  let w = W, h = Hh;
+  if (r) { if (W / Hh > r) w = Math.round(Hh * r); else h = Math.round(W / r); }
+  viewport.w = w; viewport.h = h;
+  viewport.x = Math.round((W - w) / 2); viewport.y = Math.round((Hh - h) / 2);
+  canvas.style.left = viewport.x + 'px'; canvas.style.top = viewport.y + 'px';
+  document.body.style.background = r ? '#000000' : '';
+  camera.aspect = w / h;
+  applyFocalLength();
+  if (!renderer.xr.isPresenting) renderer.setSize(w, h);
+}
+
+// Bildschirmposition (Pixel im Fenster) -> -1..1 auf der Bildfläche; null, wenn außerhalb
+export function toNdc(clientX, clientY) {
+  const x = (clientX - viewport.x) / viewport.w * 2 - 1, y = -((clientY - viewport.y) / viewport.h) * 2 + 1;
+  return (x < -1 || x > 1 || y < -1 || y > 1) ? null : { x, y };
+}
+
 export function setFocalLength(mm) {
   focalLength = Math.min(FOCAL_MAX, Math.max(FOCAL_MIN, mm));
   focalSlider.value = focalLength;

@@ -18,7 +18,7 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 | `dom.js` | Geräteerkennung (`isTouch`) und alle DOM-Referenzen der festen HTML-Elemente |
 | `i18n.js` | Sprache EN/DE: `t()`, `registerTexts()`, `STATIC_DE`, `applyLanguage()` |
 | `ui-mode.js` | Umschalten Bildschirm-Layer (Touch) / Tastatur-Modus |
-| `scene.js` | Renderer, VR-Button, Szene, Kamera, `vrDolly`, Brennweite |
+| `scene.js` | Renderer, VR-Button, Szene, Kamera, `vrDolly`, Brennweite, Bildfläche (`viewport`, `layoutViewport()`, `toNdc()`) |
 | `vr-debug.js` | VR-Debug-HUD |
 | `lights.js` | Grundbeleuchtung, Sonne (FBX/IFC/STL), Lichter aus der GLB, IBL |
 | `loaders.js` | BVH-Patch, Draco/Meshopt/KTX2-Loader |
@@ -33,7 +33,9 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 | `orbit.js` | **Eigenständig:** Orbit um eine ins Bild gezogene Achse |
 | `camlight.js` | **Eigenständig:** Kameralicht (Abfall, Schatten, Regler) |
 | `recorder.js` | **Eigenständig:** Screenrecording (Rec-Knopf, Taste `V`, WebM/MP4) |
+| `aspect.js` | **Eigenständig:** Schalter 1:1 und 16:9 oben neben Rec (Bildfläche mit festem Seitenverhältnis) |
 | `help.js` | **Eigenständig:** Navigations-Erläuterung als Popup im Viewport (Knopf `?`, Taste `H`) |
+| `waypoints.js` | **Eigenständig:** Wegpunkte (Kamerastandpunkte speichern, abrufen, sortieren, Route abfahren) |
 | `adminconfig.js` | **Eigenständig:** nur mit `?admin`: aktuelle Einstellungen als config-Datei speichern/kopieren |
 | `rooms.js` | Raumkarten, Drag & Drop, GLB per URL, Prompt-Kopieren |
 | `importers.js` | Import: GLB aus Datei, FBX, IFC, STL, Auto-Verschiebung |
@@ -49,7 +51,8 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 3. **Veränderlicher Zustand gehört nach `S`** (`S.flightMode`, `S.currentModel`, ...). Ein exportiertes `let` ist für Importeure schreibgeschützt.
 4. **DOM-Elemente aus `index.html` stehen in `dom.js`.** Eigenständige Module erzeugen ihre Elemente selbst.
 5. **Texte:** Statischer Text in `index.html` wird über `STATIC_DE` (englischer Text als Schlüssel) übersetzt. Dynamische Texte: Element mit `data-dyn` und `t('key')`. Neue Module registrieren eigene Texte mit `registerTexts({en}, {de})`.
-6. **Koordinaten:** Die Kamera hängt im `vrDolly`. Weltposition ↔ lokale Position immer mit `camera.parent.worldToLocal()` umrechnen.
+6. **Bildschirmkoordinaten:** Die Bildfläche kann kleiner als das Fenster sein (1:1 / 16:9). Pixel-Positionen deshalb nie mit `window.innerWidth/innerHeight` umrechnen, sondern mit `toNdc(clientX, clientY)` bzw. `viewport.w/h` aus `scene.js`.
+7. **Koordinaten:** Die Kamera hängt im `vrDolly`. Weltposition ↔ lokale Position immer mit `camera.parent.worldToLocal()` umrechnen.
 
 ## Hooks (`H`)
 
@@ -93,6 +96,7 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 | `sunAvailable`, `sunEnabled` | Sonne verfügbar (FBX/IFC/STL) / an |
 | `camLightAvailable`, `camLightEnabled`, `camShadowEnabled` | Kameralicht verfügbar / an / mit Schatten |
 | `orbitActive` | Orbit-Modus aktiv |
+| `wpPlaying` | Wegpunkt-Fahrt läuft (sperrt Bewegung und Blick) |
 | `recording` | Screenrecording läuft (Screenshots ändern dann die Canvas-Größe nicht) |
 | `currentBgColor` | Hintergrundfarbe |
 | `needsVRHeightCalibration` | VR-Höhe muss noch kalibriert werden |
@@ -120,6 +124,7 @@ Beim Start wird zuerst die Projektliste mit den Karten angezeigt, nach Klick auf
 | `mode` | `"walking"` oder `"flying"` beim Start | `walking` |
 | `startView` | `"origin"` = Start am Nullpunkt (gilt nur, wenn die GLB keine Kamera enthält) | Ansicht von außen |
 | `speed` | Geschwindigkeit, Skala 1 bis 10 | 1 |
+| `waypoints` | Liste von Wegpunkten `{p:[x,y,z], q:[x,y,z,w], focal, shift, fly}` als Standard-Tour des Projekts (wird mit `?admin` aus dem Viewer exportiert) | keine |
 | `light` | Stärke der GLB-Lichter, 1.0 = Originalwert (0.01 = Reglerminimum, praktisch aus) | 1.0 |
 
 Fehlende oder ungültige Werte werden durch die Standardwerte ersetzt (Warnung in der Konsole, F12). Nicht lesbare Dateien werden übersprungen.
@@ -132,11 +137,13 @@ Die Seite braucht einen Webserver (GitHub Pages oder `start-server.bat`), weil d
 - **Kameralicht:** Punktlicht 0,3 m über der Kamera, decay 1, Reichweite 25 m, Schatten am Desktop an, auf Touch aus. Schattenkarten werden nur bei merklicher Bewegung neu berechnet.
 - **Linke Spalte im Bildschirm-Layer** (bottom in px): Move-Balken 50, Level 128, Shift unten 180, Shift oben 240, Sonne 284, Kameralicht 334. Die Balken von Sonne und Kameralicht liegen rechts neben ihrem Button. Rechte Seite: Joystick, Speed, Walk/Collision-Buttons.
 - **Screenrecording:** Nur das Kamerabild (WebGL-Canvas), ohne Ton und ohne Bedienelemente, per `MediaRecorder`. Öffnen des Overlays (ESC) beendet und speichert die Aufnahme. Screenshots während der Aufnahme nutzen die aktuelle Canvas-Größe.
+- **Bildformat:** Die Schalter 1:1 und 16:9 setzen die Bildfläche größtmöglich und zentriert ins Fenster (Rest schwarz), nochmal drücken = Vollbild. Screenshot und Screenrecording nehmen diese Fläche auf; während einer Aufnahme ist der Wechsel gesperrt. Die obere Leiste bricht bei Platzmangel um.
+- **Wegpunkte:** Speichern Position, Blickrichtung, Brennweite, Lens Shift und Walk/Fly. Eigene Wegpunkte liegen pro Projekt im Browser (`localStorage`); steht in der Projekt-Config `waypoints`, gilt das als Voreinstellung, solange man selbst nichts geändert hat. Abfahren: weiche Kurve (Catmull-Rom) durch alle Punkte, Geschwindigkeit in m/s einstellbar (Standard 6, 1 bis 40), ohne Kollision, Bewegung und Blick gesperrt. Die Liste ist nur im Bildschirm-Layer bedienbar, im Tastatur-Modus gelten die Tasten.
 - **Raycast-Schutz:** Strahlen gegen Meshes ohne fertigen BVH nur bis 20.000 Dreiecke (sonst friert das Handy ein), siehe `orbit.js`.
 
 ## Tasten und Gesten
 
-Desktop: `W A S D` bewegen, `Tab` Walk/Fly, `Space`/`Alt` hoch/runter (Fly), `E`/`R` schneller/langsamer, `T`/`G` Bild nach oben/unten, `C` Kollision, `P` Screenshot, `V` Aufnahme start/stopp, `H` Navigationshilfe, `Q` Horizont ausrichten, `O` Orbit, Doppelklick = zum Punkt, `Esc` Pause.
+Desktop: `W A S D` bewegen, `Tab` Walk/Fly, `Space`/`Alt` hoch/runter (Fly), `E`/`R` schneller/langsamer, `T`/`G` Bild nach oben/unten, `C` Kollision, `P` Screenshot, `V` Aufnahme start/stopp, `K` Wegpunkt speichern, `,` `.` vorheriger/nächster Wegpunkt, `L` Route abfahren/stoppen, `H` Navigationshilfe, `Q` Horizont ausrichten, `O` Orbit, Doppelklick = zum Punkt, `Esc` Pause.
 Touch: Joystick rechts (bewegen), Balken links (Brennweite 1-50 mm), Wischen = umschauen, Doppeltipp = zum Punkt, Achssymbol = Orbit.
 
 ## Aufgabenkarte: welche Dateien bei welcher Änderung?
@@ -151,6 +158,7 @@ Touch: Joystick rechts (bewegen), Balken links (Brennweite 1-50 mm), Wischen = u
 | Projektliste laden, Raumkarten | `config.js`, `rooms.js` |
 | Navigations-Popup (Inhalt, Aussehen) | `index.html` (`#help-popup`), `help.js` |
 | Admin-Export der Einstellungen | `adminconfig.js` |
+| Wegpunkte (Speichern, Liste, Abfahren) | `waypoints.js` |
 | Import-Formate (FBX, IFC, STL, GLB) | `importers.js` |
 | Gehen, Fliegen, Kollision, Boden | `movement.js`, `keyboard.js`, `controls.js` |
 | Touch-Bedienung (Joystick, Balken, Blick) | `touch-ui.js`, `look.js`, `css/style.css` |

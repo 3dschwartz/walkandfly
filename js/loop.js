@@ -3,12 +3,13 @@
 import * as THREE from 'three';
 import { S, H } from './shared.js';
 import { fpsEl } from './dom.js';
-import { applyFocalLength, camera, renderer, scene } from './scene.js';
+import { camera, layoutViewport, renderer, scene } from './scene.js';
 import { updateVRMovement } from './vr.js';
 import { applyLensShift } from './touch-ui.js';
 import { takeScreenshot } from './tools.js';
 import { updateMovement } from './movement.js';
 import { updateOrbit } from './orbit.js';
+import { updateWaypoints } from './waypoints.js';
 import { updateCamLight } from './camlight.js';
 
 // ── Render-Loop (WebXR-kompatibel) ───────────────────────────────
@@ -38,6 +39,7 @@ function animate(){
     } else {
       updateMovement(delta);
       updateOrbit(delta);
+      updateWaypoints(delta);
     }
     
     updateCamLight();   // Kameralicht folgt der Kamera
@@ -48,7 +50,7 @@ function animate(){
 
 
 // ── Resize ───────────────────────────────────────────────────────
-window.addEventListener('resize',()=>{ camera.aspect=window.innerWidth/window.innerHeight; applyFocalLength(); applyLensShift(); renderer.setSize(window.innerWidth,window.innerHeight); });
+window.addEventListener('resize',()=>{ layoutViewport(); applyLensShift(); });
 
 // Für frühere Module bereitgestellt (verhindert zyklische Imports)
 Object.assign(H, { animate });

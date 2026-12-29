@@ -3,7 +3,7 @@
 import { S, H } from './shared.js';
 import { barH, barHKnob, barSpeed, barSpeedKnob, focalBarLabel, joyEl, joyKnob, shiftLabel, speedBarLabel, speedSlider, speedVal, sunBar } from './dom.js';
 import { t } from './i18n.js';
-import { FOCAL_MAX, FOCAL_MIN, camera, focalLength, renderer, setFocalLength } from './scene.js';
+import { FOCAL_MAX, FOCAL_MIN, camera, focalLength, renderer, setFocalLength, viewport } from './scene.js';
 import { setSunAzimuth } from './lights.js';
 import { bindPress } from './overlay.js';
 import { keys } from './keyboard.js';
@@ -125,7 +125,7 @@ S.lensShift = 0;
 export function applyLensShift() {
   shiftLabel.textContent = t('shift.label', S.lensShift.toFixed(2));
   if (renderer.xr.isPresenting) return;
-  const w = window.innerWidth, h = window.innerHeight;
+  const w = viewport.w, h = viewport.h;
   if (Math.abs(S.lensShift) < 1e-4) camera.clearViewOffset();
   else camera.setViewOffset(w, h, 0, -S.lensShift * h, w, h);
 }

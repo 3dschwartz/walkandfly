@@ -25,6 +25,8 @@ const STATIC_DE = {
   'Faster / Slower': 'Schneller / Langsamer', 'Shift image up / down': 'Bild nach oben / unten verschieben',
   'Collision on / off': 'Kollision an / aus', 'Level horizon': 'Horizont ausrichten',
   'Screen recording start / stop': 'Bildschirmaufnahme starten / beenden',
+  'Save waypoint (view, lens)': 'Wegpunkt speichern (Ansicht, Brennweite)', 'Previous / next waypoint': 'Vorheriger / nächster Wegpunkt', 'Drive route / stop': 'Route abfahren / stoppen',
+  'Waypoints: save, recall, reorder, drive route (button top left)': 'Wegpunkte: speichern, abrufen, sortieren, Route abfahren (Knopf oben links)',
   'Orbit around the point in the image center (O again = end)': 'Um den Punkt in Bildmitte kreisen (O erneut = beenden)',
   'Drag into the image: camera circles that point (switch to end)': 'Ins Bild ziehen: Kamera kreist um diesen Punkt (Schalter beendet)',
   'Go to point': 'Zum Punkt fahren', 'Mouse': 'Maus', 'Double click': 'Doppelklick',

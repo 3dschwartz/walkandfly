@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { S, H } from './shared.js';
 import { levelBtn, shiftDownBtn, shiftUpBtn } from './dom.js';
-import { camera } from './scene.js';
+import { camera, toNdc } from './scene.js';
 import { bindPress } from './overlay.js';
 import { keys } from './keyboard.js';
 
@@ -24,7 +24,7 @@ function applyLook(dx, dy) {
 
 {
   const look = { id:null, x:0, y:0 };
-  const isControl = el => el.closest && el.closest('#bar-h,#bar-speed,#sun-btn,#sun-bar,#camlight-btn,#camlight-bar,#joy,#flight-updown,#level-btn,#orbit-handle,#orbit-exit,#shift-up-btn,#shift-down-btn,#coll-btn,#shot-btn,#rec-btn,#help-btn,#help-popup,#flight-btn,#pause-btn,#overlay,#upload-screen,#loader');
+  const isControl = el => el.closest && el.closest('#bar-h,#bar-speed,#sun-btn,#sun-bar,#camlight-btn,#camlight-bar,#joy,#flight-updown,#level-btn,#orbit-handle,#orbit-exit,#shift-up-btn,#shift-down-btn,#coll-btn,#shot-btn,#rec-btn,#help-btn,#help-popup,#wp-btn,#wp-panel,#flight-btn,#pause-btn,#overlay,#upload-screen,#loader');
   const taps = {};
   let lastTap = { t: 0, x: 0, y: 0 };
   document.addEventListener('pointerdown', e => {
@@ -53,7 +53,8 @@ function applyLook(dx, dy) {
     // Doppel-Tipp bzw. Doppelklick (zwei kurze Tipper dicht beieinander) -> zum Punkt fahren
     if (now - lastTap.t < 350 && Math.hypot(st.x - lastTap.x, st.y - lastTap.y) < 40) {
       lastTap.t = 0;
-      H.startTravelTo((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+      const ndc = toNdc(e.clientX, e.clientY);
+      if (ndc) H.startTravelTo(ndc.x, ndc.y);
     } else lastTap = { t: now, x: st.x, y: st.y };
   };
   document.addEventListener('pointerup', endPointer);

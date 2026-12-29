@@ -3,7 +3,7 @@
 import { S, H } from './shared.js';
 import { collBtn, collisionToggle, shotBtn, shotSettingBtn, speedToast } from './dom.js';
 import { t } from './i18n.js';
-import { camera, renderer, scene } from './scene.js';
+import { camera, renderer, scene, viewport } from './scene.js';
 import { keys } from './keyboard.js';
 import { setSpeedMultiplier, speedMultToUi } from './touch-ui.js';
 
@@ -39,7 +39,7 @@ function requestScreenshot() { S.screenshotRequested = true; }
 
 export function takeScreenshot() {
   if (renderer.xr.isPresenting) return;
-  const w = window.innerWidth, h = window.innerHeight;
+  const w = viewport.w, h = viewport.h;
   const dpr = renderer.getPixelRatio();
   const target = S.recording ? dpr : Math.max(dpr, Math.min(2, 6000 / Math.max(w, h)));   // während einer Aufnahme Canvas-Größe nicht ändern
   const changed = Math.abs(target - dpr) > 1e-3;

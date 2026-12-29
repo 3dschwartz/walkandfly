@@ -1,22 +1,12 @@
-# 3dtogo – Struktur
-`index.html` Grundgerüst · `sw.js` Offline-Cache (bei Änderungen Version + FILES pflegen) · `manifest.webmanifest`
-`css/` layout.css (Aufbau), theme.css (Farben, Buttons)
-`lib/` three.js, fflate (nicht ändern)
+# walk and fly – Struktur
+`index.html` Grundgerüst, Startseite (Versionsnummer: `#app-version`, unterste Zeile; bei Änderungen hochzählen)
+`css/style.css` Aussehen · `lib/` Draco-/Meshopt-Decoder (nicht ändern) · `start-server.bat` lokaler Start
+`configs/` `projects.json` (Reihenfolge) + `config_NN.json` je Projekt
+GLB-Modelle: Repo https://github.com/3dschwartz/walkandfly_data (Branch `main`), Configs verweisen per raw-URL darauf
 
-## js/core
-- state.js Zustand, set/on · commands.js Undo/Redo (history), actions · keys.js Tastenkürzel
-- editmesh.js Netzdaten, Löschen, Geometrie · meshops.js Extrude, Subdivide, Connect · solidify.js, array.js Modifikatoren · modifiers.js Stapel (Reihenfolge `order`, Objektmatrix `m` für Array bei Drehen/Skalieren)
-- primitives.js · layers.js · project.js (.3dtogo lesen/schreiben) · session.js Autosave, Projekte
-- i18n.js · side.js rechte Leiste · nozoom.js
+## js/
+- main.js Start · config.js Projektliste · rooms.js Karten, GLB per URL · model.js Modell einrichten
+- Module, Ladereihenfolge und Aufgabenkarte: siehe `ARCHITECTURE.md`
 
-## js/ui
-- viewport.js Szene, Auswahl, fast alle actions (Join, Apply, Modifikatoren (setzen, verschieben, anwenden), Drehpunkt, Drahtansicht mit orangem Ursprungsnetz, Material, Schwerpunkt zentrieren, Mausrad: INVERT_WHEEL), Bildobjekte (`o.image`) in allen Ansichten als Bild (`flatOf`)
-- header.js obere Leiste (VERSION) · toolbar.js linke Leiste
-- transform.js Transformieren-Panel (XYZ, Anwenden) · properties.js Material + Modifikatoren
-- outliner.js Ebenen · projects.js · shading.js · viewcube.js · bottombar.js (Undo/Redo) · numbar.js, statusbar.js, sidetab.js
-
-## js/io
-- exchange.js Import/Export GLB, STL, FBX (actions.projImp3d/projExp*; Objekte anlegen: `addMeshes` in viewport.js) · fbx.js FBX-ASCII-Schreiber
-- Loader/Exporter in lib/three/addons/ (three r187; Draco-/Meshopt-Decoder in addons/libs/)
-
-`js/lang/` de.js, en.js · `js/platform/storage.js` Speicher · `js/main.js` Start
+## Nicht Teil von walk and fly
+`sw.js`, `js/ui/header.js`, `js/io/exchange.js` stammen aus 3dtogo und werden nicht geladen.

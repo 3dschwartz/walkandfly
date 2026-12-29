@@ -1,7 +1,7 @@
 {
   "category": "3D Scan",
   "name": "Basement",
-  "file": "example_04.glb",
+  "file": "https://raw.githubusercontent.com/3dschwartz/walkandfly_data/main/example_04.glb",
   "brightness": 1.8,
   "ibl": 1,
   "eyeHeight": 1.2,

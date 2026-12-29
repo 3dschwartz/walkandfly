@@ -105,10 +105,10 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 
 ## Projekte und Konfiguration (`configs/`)
 
-Jedes Projekt hat eine eigene Datei `configs/config_NN.json` (zu `example_NN.glb`). `configs/projects.json` listet die Dateinamen in Anzeigereihenfolge.
+Jedes Projekt hat eine eigene Datei `configs/config_NN.json` (zu `example_NN.glb` im Daten-Repo [walkandfly_data](https://github.com/3dschwartz/walkandfly_data)). `configs/projects.json` listet die Dateinamen in Anzeigereihenfolge.
 Beim Start wird zuerst die Projektliste mit den Karten angezeigt, nach Klick auf ein Projekt werden dessen Werte in die Regler des Overlays eingetragen (wie bisher).
 
-**Neues Projekt:** GLB hochladen, `configs/config_NN.json` anlegen (am einfachsten eine bestehende kopieren) und den Dateinamen in `configs/projects.json` eintragen.
+**Neues Projekt:** GLB ins Repo `walkandfly_data` hochladen, `configs/config_NN.json` anlegen (am einfachsten eine bestehende kopieren) und den Dateinamen in `configs/projects.json` eintragen.
 **Ändern:** die JSON-Datei auf GitHub bearbeiten (Stift-Symbol). Bei Cache-Problemen Strg+F5.
 **Admin-Komfort:** Seite mit `?admin` öffnen, Projekt wählen, Regler einstellen, im Overlay unten „Datei speichern“ oder „JSON kopieren“, Inhalt in die config-Datei auf GitHub einfügen. Das ist kein Passwortschutz, nur eine Hilfe.
 
@@ -116,7 +116,7 @@ Beim Start wird zuerst die Projektliste mit den Karten angezeigt, nach Klick auf
 |---|---|---|
 | `category` | `"3D Scan"` oder `"3D Konstruction"` (Gruppe/Reihenfolge der Karten) | `3D Scan` |
 | `name` | Anzeigename der Karte | Dateiname |
-| `file` | GLB-Datei (Pfad relativ zur `index.html`) | Pflicht |
+| `file` | GLB-Datei (volle URL `https://raw.githubusercontent.com/3dschwartz/walkandfly_data/main/<name>.glb` oder Pfad relativ zur `index.html`) | Pflicht |
 | `brightness` | Helligkeit 0,5 bis 8 | 3.0 |
 | `ibl` | IBL-Stärke 0 bis 3 | 0.3 |
 | `eyeHeight` | Augenhöhe in m, 0,5 bis 2,5 | 1.2 |

@@ -112,7 +112,7 @@ function buildBVHProgressively(meshes) {
 
 function setupModel(gltf, filename, displayName) {
   H.orbitReset();
-  H.wpLoad(filename, S.currentRoom && S.currentRoom.waypoints);   // Wegpunkte dieses Projekts laden
+  H.wpLoad(filename.split('/').pop(), S.currentRoom && S.currentRoom.waypoints);   // Wegpunkte dieses Projekts laden
   if (S.currentModel) scene.remove(S.currentModel);
   S.collisionMeshes=[];
   const model=S.currentModel=gltf.scene;
@@ -202,7 +202,7 @@ function setupModel(gltf, filename, displayName) {
   // GLB mit Kamera: immer diese Kamera. Sonst Ansicht von außen, außer startView 'origin'.
   if (S.pendingStartView !== 'origin' || (isGlb && findFileCamera(model))) applyStartCamera(model, box, gltf);
 
-  overlayTitle.textContent = displayName || filename.replace(/\.glb$/i,'');
+  overlayTitle.textContent = displayName || filename.split('/').pop().replace(/\.glb$/i,'');
   loaderEl.classList.add('hidden');
   overlayEl.classList.remove('hidden');
   if (!S.animRunning){ S.animRunning=true; H.animate(); }

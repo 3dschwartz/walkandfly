@@ -1,7 +1,7 @@
 // config.js - Projektliste: lädt configs/projects.json und die einzelnen config_NN.json
 //
 // Jedes Projekt hat eine eigene Konfigurationsdatei (config_10.json zu example_10.glb) im Ordner configs/.
-// configs/projects.json listet die Dateinamen in Anzeigereihenfolge. Neues Projekt: GLB hochladen,
+// configs/projects.json listet die Dateinamen in Anzeigereihenfolge. Neues Projekt: GLB ins Repo walkandfly_data hochladen,
 // config_NN.json anlegen und in projects.json eintragen. Die Schlüssel sind in ARCHITECTURE.md beschrieben.
 
 export let ROOMS = [];     // geladene Projekte (live gebunden: andere Module sehen den Inhalt nach dem Laden)

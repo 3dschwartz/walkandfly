@@ -1,7 +1,7 @@
 {
   "category": "3D Scan",
   "name": "Stairwell",
-  "file": "example_02.glb",
+  "file": "https://raw.githubusercontent.com/3dschwartz/walkandfly_data/main/example_02.glb",
   "brightness": 2.5,
   "ibl": 0.5,
   "eyeHeight": 1.2,

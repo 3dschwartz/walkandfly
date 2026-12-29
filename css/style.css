@@ -44,6 +44,7 @@ body{background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;fon
 #drop-zone:hover,#drop-zone.dragover{border-color:#000000;background:rgba(0,0,0,0.04)}
 #drop-zone p{letter-spacing:0.05em;color:#666666;text-align:center;line-height:1.4}
 #file-input{display:none}
+#app-version{margin-top:auto;color:#888888;letter-spacing:0.1em}
 .upload-btn{width:min(420px,85vw);height:70px;background:transparent;border:1px solid #bbbbbb;color:#888888;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:border-color 0.2s,color 0.2s;display:flex;align-items:center;justify-content:center}
 .upload-btn:hover,.upload-btn:active{border-color:#000000;color:#000000}
 

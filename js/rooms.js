@@ -141,7 +141,7 @@ function loadGLBFromURL(url, displayName) {
   uploadScreen.classList.add('hidden');
   loaderEl.classList.remove('hidden');
   progressBar.style.width='0%';
-  statusText.textContent=t('load.url', url);
+  statusText.textContent=t('load.url', url.split('/').pop());
   gltfLoader.load(url,
     gltf => { progressBar.style.width='100%'; statusText.textContent=t('load.ready'); H.setupModel(gltf,url,displayName); },
     xhr  => { if(xhr.total>0){ const p=(xhr.loaded/xhr.total)*100; progressBar.style.width=p.toFixed(0)+'%'; statusText.textContent=t('load.progress', p.toFixed(0)); } },

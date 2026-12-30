@@ -1,7 +1,7 @@
 // waypoints.js - Wegpunkte: Kamerastandpunkte speichern, abrufen, sortieren und automatisch abfahren (eigenständiges Modul)
 //
 // Ein Wegpunkt speichert Position, Blickrichtung, Brennweite, Lens Shift und den Modus (Walk/Fly).
-// Oberfläche: Knopf "WP" links oben im Bildschirm-Layer, darunter öffnet sich die Liste (abrufen, hoch/runter, löschen,
+// Oberfläche: Knopf "WP" über "Shift" im Bildschirm-Layer, die Liste öffnet sich oben links (abrufen, hoch/runter, löschen,
 // speichern, abfahren, wiederholen, Geschwindigkeit). Tastatur-Modus: K = speichern, , und . = vorheriger/nächster
 // Wegpunkt, L = Route abfahren / stoppen (die Liste selbst bearbeitet man im Bildschirm-Layer).
 // Speicherung: pro Projekt im Browser (localStorage 'wf-wp:<Dateiname>'). Hat die Projekt-Config (configs/config_NN.json)
@@ -205,13 +205,12 @@ function step(dir) {                       // , und . im Tastatur-Modus
 // ── Oberfläche ───────────────────────────────────────────────────
 const style = document.createElement('style');
 style.textContent = `
-#wp-btn{position:fixed;left:16px;top:100px;z-index:30;display:none;min-width:88px;padding:8px 12px;text-align:center;border-radius:18px;font-family:inherit;font-size:13px;
+#wp-btn{position:fixed;left:16px;bottom:284px;z-index:30;display:none;min-width:88px;padding:8px 12px;text-align:center;border-radius:18px;font-family:inherit;font-size:13px;
   letter-spacing:0.05em;text-transform:uppercase;background:rgba(255,255,255,0.85);border:1px solid #bbbbbb;color:#000000;cursor:pointer;backdrop-filter:blur(4px)}
-.touch #wp-btn{top:100px;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff}
+.touch #wp-btn{background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.75);color:#ffffff}
 #wp-btn.open{border-color:#ffcc00;color:#ffcc00}
-#wp-panel{position:fixed;left:16px;top:144px;z-index:36;display:none;width:min(86vw,290px);max-height:calc(100vh - 160px);box-sizing:border-box;flex-direction:column;
+#wp-panel{position:fixed;left:16px;top:14px;z-index:36;display:none;width:min(86vw,290px);max-height:calc(100dvh - 28px);box-sizing:border-box;flex-direction:column;
   padding:10px;border-radius:14px;background:rgba(0,0,0,0.82);color:#ffffff;font-size:13px;backdrop-filter:blur(6px)}
-.touch #wp-panel{top:144px;max-height:calc(100vh - 160px)}
 #wp-panel button{font-family:inherit;font-size:13px;color:#ffffff;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.45);border-radius:10px;
   cursor:pointer;min-height:36px;padding:4px 10px}
 #wp-panel .wp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;letter-spacing:0.1em;text-transform:uppercase}

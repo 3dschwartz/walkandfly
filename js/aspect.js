@@ -1,6 +1,6 @@
-// aspect.js - Bildformat-Schalter 1:1 und 16:9 (eigenständiges Modul)
+// aspect.js - Bildformat-Schalter 1:1, 4:3, 16:9 und 2:1 (eigenständiges Modul)
 //
-// Zwei Schalter in der oberen Leiste neben "Rec". Aktiv: Die Bildfläche springt vom Gesamtfenster auf das gewählte
+// Vier Schalter in der oberen Leiste neben "Rec". Aktiv: Die Bildfläche springt vom Gesamtfenster auf das gewählte
 // Seitenverhältnis (größtmöglich, zentriert, Rest schwarz). Nochmal drücken = zurück auf Vollbild. Das gilt auch für
 // Screenshot und Screenrecording (die nehmen die Bildfläche auf). Während einer Aufnahme ist der Wechsel gesperrt.
 // Die eigentliche Berechnung steckt in scene.js (viewport, layoutViewport, toNdc).
@@ -13,10 +13,10 @@ import { registerTexts, t } from './i18n.js';
 import { showToast } from './tools.js';
 
 registerTexts({
-  'ar.t11': 'Square image 1:1 (tap again = full screen)', 'ar.t169': 'Widescreen 16:9 (tap again = full screen)',
+  'ar.t11': 'Square image 1:1 (tap again = full screen)', 'ar.t43': 'Classic 4:3 (tap again = full screen)', 'ar.t21': 'Panorama 2:1 (tap again = full screen)', 'ar.t169': 'Widescreen 16:9 (tap again = full screen)',
   'ar.toast.rec': 'Stop the recording first',
 }, {
-  'ar.t11': 'Quadratisches Bild 1:1 (nochmal = Vollbild)', 'ar.t169': 'Querformat 16:9 (nochmal = Vollbild)',
+  'ar.t11': 'Quadratisches Bild 1:1 (nochmal = Vollbild)', 'ar.t43': 'Klassisch 4:3 (nochmal = Vollbild)', 'ar.t21': 'Panorama 2:1 (nochmal = Vollbild)', 'ar.t169': 'Querformat 16:9 (nochmal = Vollbild)',
   'ar.toast.rec': 'Erst die Aufnahme beenden',
 });
 
@@ -40,8 +40,10 @@ const mk = (id, label, ratio, titleKey) => {
 };
 const b11 = mk('ar-11', '1:1', 1, 'ar.t11');
 const b169 = mk('ar-169', '16:9', 16 / 9, 'ar.t169');
-recBtn.after(b11, b169);
-const buttons = [b11, b169];
+const b43 = mk('ar-43', '4:3', 4 / 3, 'ar.t43');
+const b21 = mk('ar-21', '2:1', 2, 'ar.t21');
+recBtn.after(b11, b43, b169, b21);
+const buttons = [b11, b43, b169, b21];
 
 function render() {
   for (const b of buttons) { b.classList.toggle('on', Math.abs(viewport.ratio - Number(b.dataset.ratio)) < 1e-6); b.title = t(b.dataset.titleKey); }

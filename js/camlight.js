@@ -81,16 +81,16 @@ function setEnabled(on)   { S.camLightEnabled = on; applyCamLight(); updateCamLi
 function setShadows(on)   { S.camShadowEnabled = on; applyCamLight(); updateCamLightUI(); }
 
 // ── Oberfläche ───────────────────────────────────────────────────
-// Linke Spalte im Bildschirm-Layer (von unten): Move-Balken 50, Level 128, Shift unten 180, Shift oben 240,
+// Linke Spalte im Bildschirm-Layer (von unten): Move-Balken 50, Level 128, Shift unten 180, Shift oben 240, WP 284,
 // Sonne 284, Kameralicht 334. Die Balken von Sonne und Kameralicht liegen rechts neben ihrem Button
 // (Zahl: Sonne unter, Kameralicht über dem Balken).
 const style = document.createElement('style');
 style.textContent = `
-#camlight-btn{position:fixed;left:16px;bottom:334px;z-index:30;display:none;width:88px;padding:8px 0;text-align:center;border-radius:18px;
+#camlight-btn{position:fixed;left:16px;bottom:384px;z-index:30;display:none;width:88px;padding:8px 0;text-align:center;border-radius:18px;
   font-family:inherit;font-size:13px;letter-spacing:0.05em;text-transform:uppercase;background:rgba(0,0,0,0.55);
   border:1px solid rgba(255,255,255,0.75);color:#ffffff;cursor:pointer}
 #camlight-btn.active{border-color:#ffffff;box-shadow:0 0 0 1px #ffffff inset}
-#camlight-bar{left:112px;bottom:329px;top:auto;width:104px;height:44px}
+#camlight-bar{left:112px;bottom:379px;top:auto;width:104px;height:44px}
 #camlight-bar .bar-label{top:-22px;bottom:auto}`;
 document.head.appendChild(style);
 

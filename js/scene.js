@@ -112,7 +112,7 @@ export let focalLength = 16;
 export function applyFocalLength() { camera.setFocalLength(focalLength); }
 
 // ── Viewport (Bildfläche) ────────────────────────────────────────
-// Vollbild oder ein fest gewähltes Seitenverhältnis (1:1, 16:9, Schalter oben): Die Bildfläche wird dann
+// Vollbild oder ein fest gewähltes Seitenverhältnis (1:1, 4:3, 16:9, 2:1, Schalter oben): Die Bildfläche wird dann
 // größtmöglich und zentriert ins Fenster gesetzt, der Rest bleibt schwarz. Alle Bildschirmkoordinaten
 // (Doppelklick, Orbit-Symbol, Lens Shift) beziehen sich auf diese Fläche, nicht auf das Fenster.
 export const viewport = { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight, ratio: 0 };   // ratio 0 = Vollbild

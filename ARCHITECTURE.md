@@ -33,7 +33,7 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 | `orbit.js` | **Eigenständig:** Orbit um eine ins Bild gezogene Achse |
 | `camlight.js` | **Eigenständig:** Kameralicht (Abfall, Schatten, Regler) |
 | `recorder.js` | **Eigenständig:** Screenrecording (Rec-Knopf, Taste `V`, WebM/MP4) |
-| `aspect.js` | **Eigenständig:** Schalter 1:1 und 16:9 oben neben Rec (Bildfläche mit festem Seitenverhältnis) |
+| `aspect.js` | **Eigenständig:** Schalter 1:1, 4:3, 16:9, 2:1 oben neben Rec (Bildfläche mit festem Seitenverhältnis) |
 | `help.js` | **Eigenständig:** Navigations-Erläuterung als Popup im Viewport (Knopf `?`, Taste `H`) |
 | `waypoints.js` | **Eigenständig:** Wegpunkte (Kamerastandpunkte speichern, abrufen, sortieren, Route abfahren) |
 | `adminconfig.js` | **Eigenständig:** nur mit `?admin`: aktuelle Einstellungen als config-Datei speichern/kopieren |
@@ -51,7 +51,7 @@ Ziel dieser Datei: schnell finden, **wo etwas steht und welche Dateien eine Änd
 3. **Veränderlicher Zustand gehört nach `S`** (`S.flightMode`, `S.currentModel`, ...). Ein exportiertes `let` ist für Importeure schreibgeschützt.
 4. **DOM-Elemente aus `index.html` stehen in `dom.js`.** Eigenständige Module erzeugen ihre Elemente selbst.
 5. **Texte:** Statischer Text in `index.html` wird über `STATIC_DE` (englischer Text als Schlüssel) übersetzt. Dynamische Texte: Element mit `data-dyn` und `t('key')`. Neue Module registrieren eigene Texte mit `registerTexts({en}, {de})`.
-6. **Bildschirmkoordinaten:** Die Bildfläche kann kleiner als das Fenster sein (1:1 / 16:9). Pixel-Positionen deshalb nie mit `window.innerWidth/innerHeight` umrechnen, sondern mit `toNdc(clientX, clientY)` bzw. `viewport.w/h` aus `scene.js`.
+6. **Bildschirmkoordinaten:** Die Bildfläche kann kleiner als das Fenster sein (1:1 / 4:3 / 16:9 / 2:1). Pixel-Positionen deshalb nie mit `window.innerWidth/innerHeight` umrechnen, sondern mit `toNdc(clientX, clientY)` bzw. `viewport.w/h` aus `scene.js`.
 7. **Koordinaten:** Die Kamera hängt im `vrDolly`. Weltposition ↔ lokale Position immer mit `camera.parent.worldToLocal()` umrechnen.
 
 ## Hooks (`H`)
@@ -135,9 +135,9 @@ Die Seite braucht einen Webserver (GitHub Pages oder `start-server.bat`), weil d
 - **Kamera und Licht:** Nur bei **GLB** werden Kamera und Lichter aus der Datei übernommen (GLB-Kamera gilt auch bei `startView: 'origin'`). Bei FBX/IFC/STL werden beide aus dem Modell entfernt (`model.js`). Dort sind Sonne und Kameralicht einschaltbar (standardmäßig aus).
 - **Orbit:** Achssymbol ins Bild ziehen (Bildschirm-Layer) oder `O` (Tastatur-Modus, Achse in Bildmitte). Kamerahöhe bleibt konstant; A/D oder Joystick seitlich = um die Achse kreisen, W/S oder Joystick vor/zurück = Abstand. Wischen ist im Orbit umgekehrt (`look.js`). Keine Kollision im Orbit.
 - **Kameralicht:** Punktlicht 0,3 m über der Kamera, decay 1, Reichweite 25 m, Schatten am Desktop an, auf Touch aus. Schattenkarten werden nur bei merklicher Bewegung neu berechnet.
-- **Linke Spalte im Bildschirm-Layer** (bottom in px): Move-Balken 50, Level 128, Shift unten 180, Shift oben 240, Sonne 284, Kameralicht 334. Die Balken von Sonne und Kameralicht liegen rechts neben ihrem Button. Rechte Seite: Joystick, Speed, Walk/Collision-Buttons.
+- **Linke Spalte im Bildschirm-Layer** (bottom in px): Move-Balken 50, Level 128, Shift unten 180, Shift oben 240, WP 284, Sonne 334, Kameralicht 384 (flaches Querformat: Sonne und Kameralicht in zweiter Spalte bei 180/240). Die Wegpunktliste öffnet sich oben links. Die Balken von Sonne und Kameralicht liegen rechts neben ihrem Button. Rechte Seite: Joystick, Speed, Walk/Collision-Buttons.
 - **Screenrecording:** Nur das Kamerabild (WebGL-Canvas), ohne Ton und ohne Bedienelemente, per `MediaRecorder`. Öffnen des Overlays (ESC) beendet und speichert die Aufnahme. Screenshots während der Aufnahme nutzen die aktuelle Canvas-Größe.
-- **Bildformat:** Die Schalter 1:1 und 16:9 setzen die Bildfläche größtmöglich und zentriert ins Fenster (Rest schwarz), nochmal drücken = Vollbild. Screenshot und Screenrecording nehmen diese Fläche auf; während einer Aufnahme ist der Wechsel gesperrt. Die obere Leiste bricht bei Platzmangel um.
+- **Bildformat:** Die Schalter 1:1, 4:3, 16:9 und 2:1 setzen die Bildfläche größtmöglich und zentriert ins Fenster (Rest schwarz), nochmal drücken = Vollbild. Screenshot und Screenrecording nehmen diese Fläche auf; während einer Aufnahme ist der Wechsel gesperrt. Die obere Leiste bricht bei Platzmangel um.
 - **Wegpunkte:** Speichern Position, Blickrichtung, Brennweite, Lens Shift und Walk/Fly. Eigene Wegpunkte liegen pro Projekt im Browser (`localStorage`); steht in der Projekt-Config `waypoints`, gilt das als Voreinstellung, solange man selbst nichts geändert hat. Abfahren: weiche Kurve (Catmull-Rom) durch alle Punkte, Geschwindigkeit in m/s einstellbar (Standard 6, 1 bis 40), ohne Kollision, Bewegung und Blick gesperrt. Die Liste ist nur im Bildschirm-Layer bedienbar, im Tastatur-Modus gelten die Tasten.
 - **Raycast-Schutz:** Strahlen gegen Meshes ohne fertigen BVH nur bis 20.000 Dreiecke (sonst friert das Handy ein), siehe `orbit.js`.
 
